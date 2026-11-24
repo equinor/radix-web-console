@@ -1,10 +1,10 @@
 .steps {
   display: flex;
-  flex-wrap: wrap;
   gap: var(--eds_spacing_small);
   margin: 0;
   padding: 0;
   list-style: none;
+  width: 100%;
 }
 
 .step {
@@ -13,11 +13,17 @@
   gap: var(--eds_spacing_x_small);
   color: var(--eds_text_static_icons__tertiary);
 
+  /* Every step but the last grows so the connector lines fill the available width */
+  &:not(:last-child) {
+    flex: 1 1 0;
+  }
+
   /* Connector line between steps */
   &:not(:last-child)::after {
     content: "";
     display: block;
-    width: var(--eds_spacing_x_large);
+    flex: 1 1 auto;
+    min-width: var(--eds_spacing_medium);
     height: 1px;
     margin-left: var(--eds_spacing_x_small);
     background-color: var(--eds_ui_background__medium);
@@ -40,6 +46,7 @@
 
 .label.label {
   color: inherit;
+  white-space: nowrap;
 }
 
 .done {

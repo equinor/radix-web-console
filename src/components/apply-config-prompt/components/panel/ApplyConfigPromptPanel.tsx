@@ -9,7 +9,6 @@ import { routeWithParams } from '../../../../utils/string'
 import { getApplyConfigPromptStatus } from '../../applyConfigPrompt.utils'
 import { ApplyConfigButton } from '../ApplyConfigButton'
 import { RadixConfigSource } from '../config-source/RadixConfigSource'
-import { OnboardingSteps } from '../onboarding-steps/OnboardingSteps'
 import { ApplyConfigStatusBanner } from './ApplyConfigStatusBanner'
 import styles from './applyConfigPromptPanel.module.css'
 
@@ -35,8 +34,6 @@ export const ApplyConfigPromptPanel = (props: ApplyConfigPromptPanelProps) => {
 
   return (
     <section className={styles.panel} aria-labelledby={titleId}>
-      <OnboardingSteps hasApplyConfigFailed={status === 'failed'} />
-
       <header className={styles.header}>
         <Typography id={titleId} variant="h2" as="h2">
           Apply your Radix config to get started

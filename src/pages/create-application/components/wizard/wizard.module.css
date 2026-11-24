@@ -1,0 +1,13 @@
+.layout {
+  display: grid;
+  gap: var(--eds_spacing_medium);
+}
+
+.actions {
+  display: flex;
+  gap: var(--eds_spacing_medium);
+
+  .nextButton {
+    margin-left: auto;
+  }
+}

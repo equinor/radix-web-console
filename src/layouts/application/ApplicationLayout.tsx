@@ -6,9 +6,11 @@ import { Banner } from '../../components/banner/Banner'
 import { DocumentTitle } from '../../components/document-title'
 import { LayoutApp } from '../../components/layout-app'
 import { hasAppliedRadixConfig } from '../../domain/radix-config/radixConfig.utils'
+import { routes } from '../../router/routes'
 import { pollingInterval } from '../../store/defaults'
 import { useGetApplicationQuery } from '../../store/radix-api'
 import { withRouteParams } from '../../utils/router'
+import { routeWithParams } from '../../utils/string'
 import styles from './applicationLayout.module.css'
 
 export function ApplicationLayout({ appName }: { appName: string }) {
@@ -35,7 +37,7 @@ export function ApplicationLayout({ appName }: { appName: string }) {
             </Typography>
             <Typography>The wizard opens at Apply config. You can return to earlier steps if needed.</Typography>
             <div>
-              <Button>
+              <Button href={routeWithParams(routes.createApplication, { appName })}>
                 Continue with application setup
                 <Icon data={arrow_forward} />
               </Button>
