@@ -1,5 +1,6 @@
 import { Button, Icon, Typography } from '@equinor/eds-core-react'
 import { arrow_forward } from '@equinor/eds-icons'
+import clsx from 'clsx'
 import { Outlet } from 'react-router'
 import { Banner } from '../../components/banner/Banner'
 import { DocumentTitle } from '../../components/document-title'
@@ -8,6 +9,7 @@ import { hasAppliedRadixConfig } from '../../domain/radix-config/radixConfig.uti
 import { pollingInterval } from '../../store/defaults'
 import { useGetApplicationQuery } from '../../store/radix-api'
 import { withRouteParams } from '../../utils/router'
+import styles from './applicationLayout.module.css'
 
 export function ApplicationLayout({ appName }: { appName: string }) {
   const { data: application, isSuccess } = useGetApplicationQuery({ appName }, { pollingInterval })
@@ -25,7 +27,7 @@ export function ApplicationLayout({ appName }: { appName: string }) {
         )}
 
         {isAppliedRadixConfig === false && (
-          <>
+          <div className={clsx('grid grid--gap-medium', styles.applicationSetup)}>
             <Typography variant="h1">Finish setting up your application</Typography>
             <Typography>
               Your application is registered, but its configuration has not been applied yet. Complete setup to create
@@ -38,7 +40,7 @@ export function ApplicationLayout({ appName }: { appName: string }) {
                 <Icon data={arrow_forward} />
               </Button>
             </div>
-          </>
+          </div>
         )}
         {isAppliedRadixConfig && <Outlet />}
       </div>
