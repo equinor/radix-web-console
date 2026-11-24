@@ -33,7 +33,7 @@ const AppOverviewPage = (props: AppOverviewPageProps) => {
 
   const hasAppliedConfig = application ? hasAppliedRadixConfig(application) : undefined
   // If no jobs exist, we haven't applied config yet. At this point, showing the pipeline jobs table would be premature.
-  const shouldShowPipelineJobs = (jobs?.length ?? 0) > 0
+  const showPipelineJobs = (jobs?.length ?? 0) > 0
 
   return (
     <main className="grid grid--gap-medium">
@@ -68,7 +68,7 @@ const AppOverviewPage = (props: AppOverviewPageProps) => {
           </div>
         )}
 
-        {shouldShowPipelineJobs && <PipelineJobsTable appName={appName} jobs={jobs} limit={LATEST_JOBS_LIMIT} />}
+        {showPipelineJobs && <PipelineJobsTable appName={appName} jobs={jobs} limit={LATEST_JOBS_LIMIT} />}
       </AsyncResource>
     </main>
   )

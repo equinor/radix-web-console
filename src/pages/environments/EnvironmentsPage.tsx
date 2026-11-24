@@ -1,4 +1,3 @@
-import { ApplyConfigPromptBanner } from '../../components/apply-config-prompt/components/banner/ApplyConfigPromptBanner'
 import AsyncResource from '../../components/async-resource/async-resource'
 import { Breadcrumb } from '../../components/breadcrumb'
 import { DocumentTitle } from '../../components/document-title'
@@ -21,12 +20,7 @@ function EnvironmentsPage({ appName }: Props) {
       />
 
       <AsyncResource asyncState={state}>
-        {application && (
-          <>
-            <ApplyConfigPromptBanner application={application} />
-            <EnvironmentCardList application={application} />
-          </>
-        )}
+        {application && <EnvironmentCardList application={application} />}
       </AsyncResource>
     </>
   )

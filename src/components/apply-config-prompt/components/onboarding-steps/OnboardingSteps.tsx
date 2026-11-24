@@ -11,7 +11,7 @@ interface OnboardingStepsProps {
   readonly hasApplyConfigFailed?: boolean
 }
 
-/** Horizontal progress indicator for the onboarding journey: register → apply config → build and deploy. */
+/** Horizontal progress indicator for the onboarding journey: register → deploy key → apply config. */
 export const OnboardingSteps = (props: OnboardingStepsProps) => {
   const { hasApplyConfigFailed = false } = props
 
