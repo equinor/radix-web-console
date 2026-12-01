@@ -1,12 +1,12 @@
 import { Typography } from '@equinor/eds-core-react'
 import { ConfigureDeployKey } from '../../../components/configure-application-github/configure-deploy-key'
 
-interface AddDeployKeyProps {
+interface AddDeployKeyStepProps {
   registration: any
   secrets: any
 }
 
-export const AddDeployKey = ({ registration, secrets }: AddDeployKeyProps) => {
+export const AddDeployKeyStep = ({ registration, secrets }: AddDeployKeyStepProps) => {
   return (
     <div>
       <div className="create-app-content">

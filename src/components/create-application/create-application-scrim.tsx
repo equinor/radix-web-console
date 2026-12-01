@@ -1,7 +1,7 @@
 import { Button, Icon, Typography } from '@equinor/eds-core-react'
 import { add } from '@equinor/eds-icons'
 import { useRef, useState } from 'react'
-import { Link, useSearchParams } from 'react-router'
+import { Link, useNavigate, useSearchParams } from 'react-router'
 import { knownApplicationsKey, useMsalAccountLocalStorage } from '../../hooks/use-local-storage'
 import { routes } from '../../router/routes'
 import type { ApplicationRegistration, DeployKeyAndSecret } from '../../store/radix-api'
@@ -22,6 +22,7 @@ export function CreateApplicationScrim({ secrets, onRefreshApps, onCreateApplica
   const containerRef = useRef<HTMLDivElement>(null)
   const [registration, setRegistration] = useState<ApplicationRegistration>()
   const [page, setNewPage] = useCurrentPage()
+  const navigate = useNavigate()
 
   const onCloseScrim = () => {
     setVisibleScrim(false)
@@ -50,9 +51,20 @@ export function CreateApplicationScrim({ secrets, onRefreshApps, onCreateApplica
     return []
   }
 
+  const navigateToCreateApplicationPage = async () => {
+    await navigate(routeWithParams(routes.createApplication, { appName: '' }))
+  }
+
+  // TODO: Cleanup
   return (
     <>
-      <Button className="action--justify-end" variant="contained" color="primary" onClick={() => setVisibleScrim(true)}>
+      <Button
+        className="action--justify-end"
+        variant="contained"
+        color="primary"
+        // onClick={navigateToCreateApplicationPage}
+        onClick={() => setVisibleScrim(true)}
+      >
         <Icon data={add} />
         Create new app
       </Button>

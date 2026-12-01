@@ -1,11 +1,11 @@
 import { ConfigureGitHubWebhook } from '../../../components/configure-application-github/configure-git-hub-webhook'
 
-interface AddWebhookProps {
+interface AddWebhookStepProps {
   registration: any
   secrets: any
 }
 
-export const AddWebhook = ({ registration, secrets }: AddWebhookProps) => {
+export const AddWebhookStep = ({ registration, secrets }: AddWebhookStepProps) => {
   return (
     <div className={'create-app'}>
       <div className="create-app-content">

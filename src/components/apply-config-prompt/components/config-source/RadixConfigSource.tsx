@@ -3,8 +3,16 @@ import type { ApplicationRegistration } from '../../../../store/radix-api'
 import { linkToGitHubBranch } from '../../../../utils/string'
 import { ExternalLink } from '../../../link/external-link'
 import { RadixConfigFileLink } from '../../../link/radix-config-file-link'
-import { getRepositoryDisplayName } from '../panel/applyConfigPromptPanel.utils'
 import styles from './radixConfigSource.module.css'
+
+/** Turns a repository URL like https://github.com/equinor/my-app into equinor/my-app for display. */
+const getRepositoryDisplayName = (repository: string): string => {
+  try {
+    return new URL(repository).pathname.replace(/^\/+|\/+$/g, '') || repository
+  } catch {
+    return repository
+  }
+}
 
 interface RadixConfigSourceProps {
   readonly registration: Pick<ApplicationRegistration, 'repository' | 'configBranch' | 'radixConfigFullName'>

@@ -2,7 +2,6 @@ import { Typography } from '@equinor/eds-core-react'
 import { Alert } from '../../components/alert'
 import ApplicationCost from '../../components/application-cost'
 import { FutureApplicationCost } from '../../components/application-future-cost'
-import { ApplyConfigPromptPanelContainer } from '../../components/apply-config-prompt/components/panel/ApplyConfigPromptPanelContainer'
 import AsyncResource from '../../components/async-resource/async-resource'
 import { DefaultAppAlias } from '../../components/component/default-app-alias'
 import { DNSAliases } from '../../components/component/dns-aliases'
@@ -46,9 +45,6 @@ const AppOverviewPage = (props: AppOverviewPageProps) => {
             </Typography>
           </Alert>
         )}
-
-        {/* Until the Radix config is applied there is nothing else to show, so the onboarding panel takes the stage */}
-        {application && hasAppliedConfig === false && <ApplyConfigPromptPanelContainer application={application} />}
 
         {hasAppliedConfig && (
           <div className="grid grid--gap-medium grid--overview-columns">

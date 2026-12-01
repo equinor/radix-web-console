@@ -1,0 +1,1 @@
+export const APPLY_CONFIG_STEP_INDEX = 3

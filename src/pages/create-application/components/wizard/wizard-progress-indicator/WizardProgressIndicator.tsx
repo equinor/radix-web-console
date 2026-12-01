@@ -11,6 +11,9 @@ interface WizardProgressIndicatorProps {
     titleShort?: string
     skipCheckMark?: boolean
   }[]
+  onNavigate: (stepIndex: number) => void
+  isNavigationDisabled?: boolean
+  maxNavigableStep?: number
 }
 
 export const WizardProgressIndicator = (props: WizardProgressIndicatorProps) => {
@@ -30,18 +33,24 @@ export const WizardProgressIndicator = (props: WizardProgressIndicatorProps) => 
 
         return (
           <li
-            key={stepIndex}
+            key={step.title}
             className={clsx(styles.step, styles[stepState])}
             aria-current={isCurrent ? 'step' : undefined}
           >
-            <span className={styles.marker} aria-hidden="true">
-              {stepState === 'done' && <Icon data={check} size={16} />}
-              {stepState === 'current' && stepIndex + 1}
-              {stepState === 'upcoming' && stepIndex + 1}
-            </span>
-            <Typography variant="body_short" as="span" className={styles.label}>
-              {step.titleShort ?? step.title}
-            </Typography>
+            <button
+              type="button"
+              onClick={() => props.onNavigate(stepIndex)}
+              disabled={props.isNavigationDisabled || stepIndex > (props.maxNavigableStep ?? Infinity)}
+            >
+              <span className={styles.marker} aria-hidden="true">
+                {stepState === 'done' && <Icon data={check} size={16} />}
+                {stepState === 'current' && stepIndex + 1}
+                {stepState === 'upcoming' && stepIndex + 1}
+              </span>
+              <Typography variant="body_short" as="span" className={styles.label}>
+                {step.titleShort ?? step.title}
+              </Typography>
+            </button>
           </li>
         )
       })}

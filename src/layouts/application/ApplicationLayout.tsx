@@ -35,7 +35,7 @@ export function ApplicationLayout({ appName }: { appName: string }) {
               Your application is registered, but its configuration has not been applied yet. Complete setup to create
               your environments and start building and deploying.
             </Typography>
-            <Typography>The wizard opens at Apply config. You can return to earlier steps if needed.</Typography>
+            <Typography>The setup page opens at "Apply Config". You can return to earlier steps if needed.</Typography>
             <div>
               <Button href={routeWithParams(routes.createApplication, { appName })}>
                 Continue with application setup
@@ -44,6 +44,7 @@ export function ApplicationLayout({ appName }: { appName: string }) {
             </div>
           </div>
         )}
+
         {isAppliedRadixConfig && <Outlet />}
       </div>
     </LayoutApp>

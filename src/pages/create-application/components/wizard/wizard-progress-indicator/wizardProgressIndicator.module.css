@@ -10,8 +10,6 @@
 .step {
   display: flex;
   align-items: center;
-  gap: var(--eds_spacing_x_small);
-  color: var(--eds_text_static_icons__tertiary);
 
   /* Every step but the last grows so the connector lines fill the available width */
   &:not(:last-child) {
@@ -27,6 +25,22 @@
     height: 1px;
     margin-left: var(--eds_spacing_x_small);
     background-color: var(--eds_ui_background__medium);
+  }
+
+  button {
+    display: flex;
+    align-items: center;
+    gap: var(--eds_spacing_x_small);
+    color: var(--eds_text_static_icons__tertiary);
+
+    background: none;
+    border: none;
+    padding: 0;
+    cursor: pointer;
+  }
+
+  button:disabled {
+    cursor: default;
   }
 }
 

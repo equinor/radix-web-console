@@ -4,7 +4,7 @@ import { type MutableRefObject, useRef, useState } from 'react'
 import { components, type IndicatorsContainerProps, type PropsValue } from 'react-select'
 import { Alert } from '../alert'
 import { ConfigurationItemPopover } from './ci-popover'
-
+// TODO: Delete
 import './style.css'
 import { info_circle } from '@equinor/eds-icons'
 import AsyncSelect from 'react-select/async'

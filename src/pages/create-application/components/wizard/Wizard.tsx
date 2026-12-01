@@ -1,8 +1,8 @@
 import { Button, Typography } from '@equinor/eds-core-react'
 import { useRef, useState } from 'react'
-import { WizardProgressIndicator } from '../wizard-progress-indicator/WizardProgressIndicator'
 import styles from './wizard.module.css'
 import { getScrollParent } from './wizard.utils'
+import { WizardProgressIndicator } from './wizard-progress-indicator/WizardProgressIndicator'
 
 export type WizardStep = {
   title: string
@@ -13,7 +13,8 @@ export type WizardStep = {
   previousDisabled?: boolean
   nextButtonText?: string
   previousButtonText?: string
-  onNext?: () => void
+  /** Return false to stay on the current step. */
+  onNext?: () => false | undefined | Promise<false | undefined>
   onPrevious?: () => void
 }
 
@@ -21,37 +22,60 @@ interface WizardProps {
   steps: WizardStep[]
   /** Zero-based index of the step to show first. Defaults to the first step. */
   initialStep?: number
+  maxNavigableStep?: number
+  lockedStep?: number
 }
 
 export const Wizard = (props: WizardProps) => {
-  const [currentStep, setCurrentStep] = useState(() =>
+  const [selectedStep, setSelectedStep] = useState(() =>
     Math.min(Math.max(props.initialStep ?? 0, 0), props.steps.length - 1)
   )
+  const [isNextPending, setIsNextPending] = useState(false)
   const wizardRef = useRef<HTMLDivElement>(null)
 
+  const currentStep = props.lockedStep ?? selectedStep
   const currentNode = props.steps[currentStep]
   const isLastStep = currentStep === props.steps.length - 1
   const isFirstStep = currentStep === 0
+  const isNavigationDisabled = isNextPending || props.lockedStep !== undefined
 
   const scrollToTop = () => {
     getScrollParent(wizardRef.current).scrollTo({ top: 0, behavior: 'smooth' })
   }
 
-  const goToNextStep = () => {
-    currentNode.onNext?.()
-    setCurrentStep((prev) => Math.min(prev + 1, props.steps.length - 1))
-    scrollToTop()
+  const goToNextStep = async () => {
+    setIsNextPending(true)
+    try {
+      if ((await currentNode.onNext?.()) === false) return
+      setSelectedStep((previousStep) => Math.min(previousStep + 1, props.steps.length - 1))
+      scrollToTop()
+    } finally {
+      setIsNextPending(false)
+    }
   }
 
   const goToPreviousStep = () => {
+    if (isNavigationDisabled) return
     currentNode.onPrevious?.()
-    setCurrentStep((prev) => Math.max(prev - 1, 0))
+    setSelectedStep((previousStep) => Math.max(previousStep - 1, 0))
+    scrollToTop()
+  }
+
+  const navigateToStep = (stepIndex: number) => {
+    if (isNavigationDisabled || stepIndex > (props.maxNavigableStep ?? Infinity)) return
+    setSelectedStep(Math.min(Math.max(stepIndex, 0), props.steps.length - 1))
     scrollToTop()
   }
 
   return (
     <div ref={wizardRef} className={styles.layout}>
-      <WizardProgressIndicator currentStep={currentStep} steps={props.steps} />
+      <WizardProgressIndicator
+        currentStep={currentStep}
+        steps={props.steps}
+        onNavigate={navigateToStep}
+        isNavigationDisabled={isNavigationDisabled}
+        maxNavigableStep={props.maxNavigableStep}
+      />
 
       <div>
         <Typography variant="h1">{currentNode.title}</Typography>
@@ -60,12 +84,20 @@ export const Wizard = (props: WizardProps) => {
 
       <div className={styles.actions}>
         {!isFirstStep && (
-          <Button variant="outlined" onClick={goToPreviousStep} disabled={currentNode.previousDisabled}>
+          <Button
+            variant="outlined"
+            onClick={goToPreviousStep}
+            disabled={currentNode.previousDisabled || isNavigationDisabled}
+          >
             {currentNode.previousButtonText ?? 'Previous'}
           </Button>
         )}
         {!isLastStep && (
-          <Button className={styles.nextButton} onClick={goToNextStep} disabled={currentNode.nextDisabled}>
+          <Button
+            className={styles.nextButton}
+            onClick={goToNextStep}
+            disabled={currentNode.nextDisabled || isNextPending}
+          >
             {currentNode.nextButtonText ?? 'Next'}
           </Button>
         )}
