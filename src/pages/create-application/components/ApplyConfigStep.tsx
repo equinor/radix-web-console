@@ -1,15 +1,14 @@
 import { Button, Icon, Typography } from '@equinor/eds-core-react'
 import { external_link } from '@equinor/eds-icons'
 import { Link } from 'react-router'
-import { ApplyConfigButton } from '../../../components/apply-config-prompt/components/ApplyConfigButton'
-import { RadixConfigSource } from '../../../components/apply-config-prompt/components/config-source/RadixConfigSource'
 import { Banner } from '../../../components/banner/Banner'
-import { PipelineJobLink } from '../../../components/link/PipelineJobLink'
+import { LoadingButton } from '../../../components/button/loading-button'
 import { externalUrls } from '../../../externalUrls'
 import { routes } from '../../../router/routes'
 import { routeWithParams } from '../../../utils/string'
 import type { useApplyConfigJob } from '../hooks/useApplyConfigJob'
 import styles from './applyConfigStep.module.css'
+import { RadixConfigSource } from './radix-config-source/RadixConfigSource'
 import type { RegistrationFormValues } from './register-application-form/RegisterApplicationForm.types'
 
 interface ApplyConfigStepProps {
@@ -18,14 +17,7 @@ interface ApplyConfigStepProps {
 }
 export const ApplyConfigStep = (props: ApplyConfigStepProps) => {
   const { registration, applyConfig } = props
-  const {
-    status,
-    latestJob,
-    applyErrorMessage,
-    jobErrorMessage,
-    isApplying,
-    isTrackingSubmittedJob,
-  } = applyConfig
+  const { status, latestJob, applyErrorMessage, jobErrorMessage, isApplying, isTrackingSubmittedJob } = applyConfig
 
   if (status === 'succeeded') {
     return (
@@ -65,7 +57,7 @@ export const ApplyConfigStep = (props: ApplyConfigStepProps) => {
         <Banner>
           <Banner.Title>Applying your Radix config…</Banner.Title>
           <Banner.Message>
-            Pipeline job <PipelineJobLink appName={registration.name} job={latestJob} /> is running.
+            Apply config is running.
             {!isTrackingSubmittedJob && ' Refresh the page to check its current status.'}
           </Banner.Message>
         </Banner>
@@ -111,11 +103,9 @@ export const ApplyConfigStep = (props: ApplyConfigStepProps) => {
       )}
 
       <div className={styles.actions}>
-        <ApplyConfigButton
-          onClick={applyConfig.applyConfig}
-          isApplying={isApplying || status === 'in-progress'}
-          isRetry={status === 'failed'}
-        />
+        <LoadingButton onClick={applyConfig.applyConfig}>
+          {status === 'failed' ? 'Apply config again' : 'Apply config'}
+        </LoadingButton>
 
         <Button variant="ghost" href={externalUrls.referenceRadixConfig} target="_blank" rel="noopener noreferrer">
           Radix config reference

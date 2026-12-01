@@ -8,9 +8,6 @@ interface EnvironmentCardListProps {
 
 export const EnvironmentCardList = (props: EnvironmentCardListProps) => {
   const { application } = props
-  const hasEnvironments = (application.environments?.length ?? 0) > 0
-
-  if (!hasEnvironments) return null
 
   return (
     <ul className={styles.environmentCardList}>

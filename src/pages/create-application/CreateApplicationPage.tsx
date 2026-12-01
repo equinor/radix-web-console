@@ -1,12 +1,17 @@
 import { useParams } from 'react-router'
 import AsyncResource from '../../components/async-resource/async-resource'
+import type { JobSummary } from '../../store/radix-api'
 import { useGetApplicationQuery } from '../../store/radix-api'
-import { getLatestPipelineJob } from '../../utils/pipeline'
+import { dataSorter, sortCompareDate } from '../../utils/sort-utils'
 import { toRegistrationFormValues } from './CreateApplicationPage.utils'
 import { CreateApplicationWizard } from './components/create-application-wizard/CreateApplicationWizard'
 import type { RegistrationFormValues } from './components/register-application-form/RegisterApplicationForm.types'
 import { APPLY_CONFIG_STEP_INDEX } from './createApplicationPage.const'
 import styles from './createApplicationPage.module.css'
+
+function getLatestPipelineJob(jobs?: ReadonlyArray<JobSummary>): JobSummary | undefined {
+  return dataSorter(jobs, [(left, right) => sortCompareDate(left.created, right.created, 'descending')])[0]
+}
 
 const INITIAL_REGISTRATION: RegistrationFormValues = {
   name: '',

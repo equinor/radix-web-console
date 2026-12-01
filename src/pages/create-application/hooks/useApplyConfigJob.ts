@@ -81,6 +81,7 @@ export const useApplyConfigJob = (appName: string, initialApplyJob?: JobSummary)
         appName,
         pipelineParametersApplyConfig: { deployExternalDNS: false },
       }).unwrap()
+      console.log(newJob)
       if (!newJob.name) throw new Error('The pipeline job response did not include a name.')
       setSubmittedJob(newJob)
     } catch (error) {
