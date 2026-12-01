@@ -15,6 +15,7 @@ interface RegisterApplicationFormProps {
    * this will turn the form into a edit mode where certain fields are locked and cannot be changed.
    */
   hasRegisteredApp: boolean
+  isSubmitting: boolean
   error?: { cause: unknown }
   /** In some cases (eg. playground) there may be warnings that need to be acknowledged by the user before proceeding */
   warnings: string[]
@@ -27,6 +28,7 @@ export const RegisterApplicationForm = (props: RegisterApplicationFormProps) => 
     registration,
     onChange,
     hasRegisteredApp,
+    isSubmitting,
     error,
     warnings,
     acknowledgeWarnings,
@@ -64,7 +66,7 @@ export const RegisterApplicationForm = (props: RegisterApplicationFormProps) => 
         </div>
       </Banner>
 
-      <fieldset>
+      <fieldset disabled={isSubmitting}>
         <TextField
           label="Name"
           // @ts-expect-error Textfield does actually allow JSX
@@ -104,6 +106,7 @@ export const RegisterApplicationForm = (props: RegisterApplicationFormProps) => 
           name="configurationItem"
           configurationItem={registration.configurationItem}
           onChange={(configurationItem) => onChange({ ...registration, configurationItem: configurationItem?.appId })}
+          disabled={isSubmitting}
         />
         <EntraObjectsSelect
           name="adGroups"
@@ -111,6 +114,7 @@ export const RegisterApplicationForm = (props: RegisterApplicationFormProps) => 
           adGroups={registration.adGroups}
           adUsers={registration.adUsers}
           onChange={(selection) => onChange({ ...registration, ...selection })}
+          disabled={isSubmitting}
         />
       </fieldset>
 
@@ -138,6 +142,7 @@ export const RegisterApplicationForm = (props: RegisterApplicationFormProps) => 
             label="Proceed with warnings"
             name="acknowledgeWarnings"
             checked={acknowledgeWarnings}
+            disabled={isSubmitting}
             onChange={(event) => onAcknowledgeWarningsChange(event.target.checked)}
           />
         </div>

@@ -23,20 +23,29 @@ export const CreateApplicationWizard = (props: CreateApplicationWizardProps) => 
   const {
     draftRegistration,
     setDraftRegistration,
+    savedRegistration,
     savedAppName,
     isRegistered,
+    hasUnsavedChanges,
+    isSubmitting,
     registrationError,
     warnings,
     acknowledgeWarnings,
     setAcknowledgeWarnings,
     submitRegistration,
+    discardRegistrationChanges,
   } = useApplicationRegistration(initialRegistration, props.isRegistered)
   const applyConfig = useApplyConfigJob(savedAppName, props.initialApplyJob)
 
   const { data: secrets } = useGetDeployKeyAndSecretQuery(
-    { appName: draftRegistration.name },
+    { appName: savedAppName },
     { skip: !isRegistered, refetchOnMountOrArgChange: true }
   )
+  const setupRegistration = savedRegistration ?? initialRegistration
+  let registrationButtonText = 'Register app'
+  if (isRegistered) {
+    registrationButtonText = hasUnsavedChanges ? 'Update app' : 'Continue'
+  }
 
   const wizardSteps: WizardStep[] = [
     {
@@ -47,31 +56,35 @@ export const CreateApplicationWizard = (props: CreateApplicationWizardProps) => 
           registration={draftRegistration}
           onChange={setDraftRegistration}
           hasRegisteredApp={isRegistered}
+          isSubmitting={isSubmitting}
           error={registrationError}
           warnings={warnings}
           acknowledgeWarnings={acknowledgeWarnings}
           onAcknowledgeWarningsChange={setAcknowledgeWarnings}
         />
       ),
-      nextButtonText: isRegistered ? 'Update app' : 'Register app',
+      nextButtonText: registrationButtonText,
       onNext: submitRegistration,
+      skip: hasUnsavedChanges
+        ? { buttonText: 'Skip without updating', onSkip: discardRegistrationChanges }
+        : undefined,
     },
     {
       title: 'Add Deploy Key',
       skipCheckMark: true,
       nextButtonText: "I've added the deploy key",
-      content: <AddDeployKeyStep registration={draftRegistration} secrets={secrets ?? {}} />,
+      content: <AddDeployKeyStep registration={setupRegistration} secrets={secrets ?? {}} />,
     },
     {
       title: '(Optional) Add Webhook',
       skipCheckMark: true,
-      content: <AddWebhookStep registration={draftRegistration} secrets={secrets ?? {}} />,
+      content: <AddWebhookStep registration={setupRegistration} secrets={secrets ?? {}} />,
       nextButtonText: 'Continue',
     },
     {
       title: 'Apply your Radix Config',
       titleShort: 'Apply Config',
-      content: <ApplyConfigStep registration={draftRegistration} applyConfig={applyConfig} />,
+      content: <ApplyConfigStep registration={setupRegistration} applyConfig={applyConfig} />,
     },
   ]
 
@@ -79,7 +92,7 @@ export const CreateApplicationWizard = (props: CreateApplicationWizardProps) => 
     <Wizard
       steps={wizardSteps}
       initialStep={initialStep}
-      maxNavigableStep={isRegistered ? undefined : 0}
+      maxNavigableStep={isRegistered && !hasUnsavedChanges ? undefined : 0}
       lockedStep={applyConfig.isApplySucceeded ? APPLY_CONFIG_STEP_INDEX : undefined}
     />
   )

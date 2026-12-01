@@ -60,4 +60,19 @@ describe('EntraObjectsSelect stored IDs', () => {
     expect(screen.getByTestId('group-id').textContent).toBe('Example group')
     expect(screen.getByTestId('group-id').getAttribute('data-unknown')).toBe('false')
   })
+
+  it('shows a lookup error without marking the group as unknown when Entra fails', () => {
+    getGroups.mockReturnValue({
+      currentData: undefined,
+      isFetching: false,
+      isUninitialized: false,
+      isError: true,
+      error: new Error('Entra unavailable'),
+    })
+    render(<EntraObjectsSelect label="Administrators" adGroups={['group-id']} adUsers={[]} onChange={() => {}} />)
+
+    expect(screen.getByRole('alert').textContent).toContain('Could not load Entra groups.')
+    expect(screen.getByTestId('group-id').getAttribute('data-unknown')).toBe('false')
+    expect(screen.queryByText('Unknown Entra objects')).toBeNull()
+  })
 })

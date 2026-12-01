@@ -103,7 +103,7 @@ export const ApplyConfigStep = (props: ApplyConfigStepProps) => {
       )}
 
       <div className={styles.actions}>
-        <LoadingButton onClick={applyConfig.applyConfig}>
+        <LoadingButton onClick={applyConfig.applyConfig} disabled={isApplying || status === 'in-progress'}>
           {status === 'failed' ? 'Apply config again' : 'Apply config'}
         </LoadingButton>
 

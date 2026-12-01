@@ -2,7 +2,7 @@ import { render, screen } from '@testing-library/react'
 import { MemoryRouter } from 'react-router'
 import { ApplyConfigStep } from './ApplyConfigStep'
 
-vi.mock('../../../components/apply-config-prompt/components/config-source/RadixConfigSource', () => ({
+vi.mock('./radix-config-source/RadixConfigSource', () => ({
   RadixConfigSource: () => null,
 }))
 
@@ -42,7 +42,13 @@ describe('ApplyConfigStep', () => {
     })
 
     expect(screen.getByText('Applying your Radix config…')).toBeTruthy()
-    expect(screen.getByRole<HTMLButtonElement>('button', { name: /Applying/ }).disabled).toBe(true)
+    expect(screen.getByRole<HTMLButtonElement>('button', { name: 'Apply config' }).disabled).toBe(true)
+  })
+
+  it('disables the apply button while the start request is pending', () => {
+    renderApplyConfigStep({ isApplying: true })
+
+    expect(screen.getByRole<HTMLButtonElement>('button', { name: 'Apply config' }).disabled).toBe(true)
   })
 
   it('explains how to check the status of an existing running job', () => {

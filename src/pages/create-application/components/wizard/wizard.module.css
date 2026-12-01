@@ -6,8 +6,10 @@
 .actions {
   display: flex;
   gap: var(--eds_spacing_medium);
+}
 
-  .nextButton {
-    margin-left: auto;
-  }
+.forwardActions {
+  display: flex;
+  gap: var(--eds_spacing_medium);
+  margin-left: auto;
 }

@@ -3,36 +3,46 @@ import { pollingInterval } from '../../../../store/defaults'
 import type { JobSummary } from '../../../../store/radix-api'
 import { CreateApplicationWizard } from './CreateApplicationWizard'
 
-const { createApp, modifyRegistration, getDeployKeyAndSecret, getApplicationJob, triggerApplyConfig } = vi.hoisted(
+const { createApp, modifyRegistration, refreshApps, getDeployKeyAndSecret, getApplicationJob, triggerApplyConfig } = vi.hoisted(
   () => ({
     createApp: vi.fn(),
     modifyRegistration: vi.fn(),
+    refreshApps: vi.fn().mockResolvedValue({}),
     getDeployKeyAndSecret: vi.fn(() => ({ data: undefined })),
     getApplicationJob: vi.fn(),
     triggerApplyConfig: vi.fn(),
   })
 )
 
-vi.mock('../../../store/radix-api', () => ({
+vi.mock('../../../../store/radix-api', () => ({
+  radixApi: { endpoints: { showApplications: { useLazyQuery: () => [refreshApps] } } },
   useRegisterApplicationMutation: () => [createApp],
   useModifyRegistrationDetailsMutation: () => [modifyRegistration],
   useGetDeployKeyAndSecretQuery: getDeployKeyAndSecret,
   useGetApplicationJobQuery: getApplicationJob,
   useTriggerPipelineApplyConfigMutation: () => [triggerApplyConfig, { isLoading: false }],
 }))
-vi.mock('./register-application-form/ConfigurationItemSelect', () => ({
+vi.mock('../../../../hooks/use-local-storage', () => ({
+  knownApplicationsKey: 'knownApplications',
+  useMsalAccountLocalStorage: () => [[], vi.fn()],
+}))
+vi.mock('../register-application-form/ConfigurationItemSelect', () => ({
   ConfigurationItemSelect: (props: { onChange: (selection: null) => void }) => (
     <button type="button" onClick={() => props.onChange(null)}>
       Clear configuration item
     </button>
   ),
 }))
-vi.mock('./register-application-form/EntraObjectsSelect', () => ({
+vi.mock('../register-application-form/EntraObjectsSelect', () => ({
   EntraObjectsSelect: () => null,
 }))
-vi.mock('./AddDeployKey', () => ({ AddDeployKey: () => null }))
-vi.mock('./AddWebhook', () => ({ AddWebhook: () => null }))
-vi.mock('./ApplyConfigStep', () => ({
+vi.mock('../AddDeployKeyStep', () => ({
+  AddDeployKeyStep: (props: { registration: { repository: string } }) => (
+    <div data-testid="deploy-key-repository">{props.registration.repository}</div>
+  ),
+}))
+vi.mock('../AddWebhookStep', () => ({ AddWebhookStep: () => null }))
+vi.mock('../ApplyConfigStep', () => ({
   ApplyConfigStep: (props: { applyConfig: { status: string; applyConfig: () => void } }) => (
     <div>
       <span>{props.applyConfig.status}</span>
@@ -253,7 +263,7 @@ describe('CreateApplicationWizard updates', () => {
   it('advances without a request when an existing registration is unchanged', async () => {
     renderWizard(undefined, true)
 
-    fireEvent.click(screen.getByRole('button', { name: 'Update app' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Continue' }))
 
     expect(await screen.findByRole('heading', { name: 'Add Deploy Key' })).toBeTruthy()
     expect(modifyRegistration).not.toHaveBeenCalled()
@@ -278,6 +288,41 @@ describe('CreateApplicationWizard updates', () => {
       },
     })
     expect(createApp).not.toHaveBeenCalled()
+  })
+
+  it('disables progress navigation while registration has unsaved changes', () => {
+    renderWizard(undefined, true)
+
+    fireEvent.change(screen.getByLabelText('GitHub repository'), {
+      target: { value: 'https://github.com/example/changed' },
+    })
+
+    expect(screen.getByRole<HTMLButtonElement>('button', { name: 'Apply Config' }).disabled).toBe(true)
+    expect(screen.getByRole('button', { name: 'Update app' })).toBeTruthy()
+    expect(screen.getByRole('button', { name: 'Skip without updating' })).toBeTruthy()
+  })
+
+  it('discards unsaved edits when skipping the registration update', () => {
+    renderWizard(undefined, true)
+    fireEvent.change(screen.getByLabelText('GitHub repository'), {
+      target: { value: 'https://github.com/example/changed' },
+    })
+
+    fireEvent.click(screen.getByRole('button', { name: 'Skip without updating' }))
+    expect(screen.getByTestId('deploy-key-repository').textContent).toBe('')
+    fireEvent.click(screen.getByRole('button', { name: 'Previous' }))
+    expect(screen.getByLabelText<HTMLInputElement>('GitHub repository').value).toBe('')
+    expect(modifyRegistration).not.toHaveBeenCalled()
+  })
+
+  it('disables registration fields while an update is pending', () => {
+    modifyRegistration.mockReturnValue({ unwrap: () => new Promise(() => {}) })
+    renderWizard(undefined, true)
+    fireEvent.change(screen.getByLabelText('Config Branch'), { target: { value: 'develop' } })
+
+    fireEvent.click(screen.getByRole('button', { name: 'Update app' }))
+
+    expect(screen.getByLabelText('Config Branch').matches(':disabled')).toBe(true)
   })
 
   it('sends an empty configuration item when an existing selection is cleared', async () => {

@@ -16,6 +16,7 @@ export type WizardStep = {
   /** Return false to stay on the current step. */
   onNext?: () => false | undefined | Promise<false | undefined>
   onPrevious?: () => void
+  skip?: { buttonText: string; onSkip: () => void }
 }
 
 interface WizardProps {
@@ -61,6 +62,13 @@ export const Wizard = (props: WizardProps) => {
     scrollToTop()
   }
 
+  const skipCurrentStep = () => {
+    if (isNavigationDisabled || !currentNode.skip) return
+    currentNode.skip.onSkip()
+    setSelectedStep((previousStep) => Math.min(previousStep + 1, props.steps.length - 1))
+    scrollToTop()
+  }
+
   const navigateToStep = (stepIndex: number) => {
     if (isNavigationDisabled || stepIndex > (props.maxNavigableStep ?? Infinity)) return
     setSelectedStep(Math.min(Math.max(stepIndex, 0), props.steps.length - 1))
@@ -93,13 +101,16 @@ export const Wizard = (props: WizardProps) => {
           </Button>
         )}
         {!isLastStep && (
-          <Button
-            className={styles.nextButton}
-            onClick={goToNextStep}
-            disabled={currentNode.nextDisabled || isNextPending}
-          >
-            {currentNode.nextButtonText ?? 'Next'}
-          </Button>
+          <div className={styles.forwardActions}>
+            {currentNode.skip && (
+              <Button variant="outlined" onClick={skipCurrentStep} disabled={isNavigationDisabled}>
+                {currentNode.skip.buttonText}
+              </Button>
+            )}
+            <Button onClick={goToNextStep} disabled={currentNode.nextDisabled || isNextPending}>
+              {currentNode.nextButtonText ?? 'Next'}
+            </Button>
+          </div>
         )}
       </div>
     </div>

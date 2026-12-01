@@ -2,6 +2,7 @@ import { debounce } from 'lodash-es'
 import { useMemo, useState } from 'react'
 import type { GroupBase } from 'react-select'
 import { AsyncSelectField } from '../../../../components/async-select-field/AsyncSelectField'
+import { Banner } from '../../../../components/banner/Banner'
 import { UnknownADGroupsAlert } from '../../../../components/component/unknown-ad-groups-alert'
 import { warningToast } from '../../../../components/global-top-nav/styled-toaster'
 import {
@@ -10,6 +11,7 @@ import {
   useLazySearchAdGroupsQuery,
   useLazySearchAdServicePrincipalsQuery,
 } from '../../../../store/ms-graph-api'
+import { getFetchErrorMessage } from '../../../../store/utils/parse-errors'
 import { EntraObjectOptionLabel } from './EntraObjectOptionLabel'
 import type { EntraObjectOption, EntraObjectsSelection } from './entraObjectsSelect.types'
 import { toEntraObjectOptions, toEntraObjectsSelection } from './entraObjectsSelect.utils'
@@ -41,11 +43,15 @@ export const EntraObjectsSelect = (props: EntraObjectsSelectProps) => {
     currentData: resolvedGroups,
     isFetching: isFetchingGroups,
     isUninitialized: areGroupsUninitialized,
+    isError: isGroupsError,
+    error: groupsError,
   } = useGetAdGroupsQuery({ ids: adGroups })
   const {
     currentData: resolvedServicePrincipals,
     isFetching: isFetchingServicePrincipals,
     isUninitialized: areServicePrincipalsUninitialized,
+    isError: isServicePrincipalsError,
+    error: servicePrincipalsError,
   } = useGetAdServicePrincipalQuery({ ids: adUsers })
   const [searchGroups, { isFetching: isSearchingGroups }] = useLazySearchAdGroupsQuery()
   const [searchServicePrincipals, { isFetching: isSearchingServicePrincipals }] =
@@ -54,8 +60,13 @@ export const EntraObjectsSelect = (props: EntraObjectsSelectProps) => {
   const isResolvingGroups = isFetchingGroups || areGroupsUninitialized
   const isResolvingServicePrincipals = isFetchingServicePrincipals || areServicePrincipalsUninitialized
   const storedOptions = [
-    ...toEntraObjectOptions(adGroups, resolvedGroups, 'Group', isResolvingGroups),
-    ...toEntraObjectOptions(adUsers, resolvedServicePrincipals, 'ServicePrincipal', isResolvingServicePrincipals),
+    ...toEntraObjectOptions(adGroups, resolvedGroups, 'Group', isResolvingGroups || isGroupsError),
+    ...toEntraObjectOptions(
+      adUsers,
+      resolvedServicePrincipals,
+      'ServicePrincipal',
+      isResolvingServicePrincipals || isServicePrincipalsError
+    ),
   ]
   const isResolvingStoredIds = isResolvingGroups || isResolvingServicePrincipals
   const unknownOptions = isResolvingStoredIds ? [] : storedOptions.filter((option) => option.isUnknown)
@@ -122,6 +133,22 @@ export const EntraObjectsSelect = (props: EntraObjectsSelectProps) => {
         isDisabled={disabled}
         isLoading={isResolvingStoredIds || isSearchingGroups || isSearchingServicePrincipals}
       />
+      {isGroupsError && (
+        <div role="alert">
+          <Banner variant="danger">
+            <Banner.Title>Could not load Entra groups.</Banner.Title>
+            <Banner.Message>{getFetchErrorMessage(groupsError)}</Banner.Message>
+          </Banner>
+        </div>
+      )}
+      {isServicePrincipalsError && (
+        <div role="alert">
+          <Banner variant="danger">
+            <Banner.Title>Could not load Entra service principals.</Banner.Title>
+            <Banner.Message>{getFetchErrorMessage(servicePrincipalsError)}</Banner.Message>
+          </Banner>
+        </div>
+      )}
       {unknownOptions.length > 0 && (
         <UnknownADGroupsAlert
           unknownADGroups={unknownOptions.filter((option) => option.type === 'Group').map((option) => option.id)}

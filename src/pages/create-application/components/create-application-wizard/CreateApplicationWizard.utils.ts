@@ -5,6 +5,8 @@ import type { RegistrationFormValues } from '../register-application-form/Regist
 const haveSameIds = (first: string[], second: string[]) =>
   first.length === second.length && difference(first, second).length === 0
 
+export const sanitizeApplicationName = (name: string) => name.toLowerCase().replace(/[^a-z0-9]/g, '-')
+
 /**
  * Compares the saved registration with the data from the current registration form
  * and returns the changes as an ApplicationRegistrationPatch object.

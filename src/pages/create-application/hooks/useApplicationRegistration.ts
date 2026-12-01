@@ -1,6 +1,16 @@
 import { useState } from 'react'
-import { useModifyRegistrationDetailsMutation, useRegisterApplicationMutation } from '../../../store/radix-api'
-import { getRegistrationChanges } from '../components/create-application-wizard/CreateApplicationWizard.utils'
+import { knownApplicationsKey, useMsalAccountLocalStorage } from '../../../hooks/use-local-storage'
+import {
+  type ApplicationRegistrationUpsertResponse,
+  radixApi,
+  useModifyRegistrationDetailsMutation,
+  useRegisterApplicationMutation,
+} from '../../../store/radix-api'
+import { toRegistrationFormValues } from '../CreateApplicationPage.utils'
+import {
+  getRegistrationChanges,
+  sanitizeApplicationName,
+} from '../components/create-application-wizard/CreateApplicationWizard.utils'
 import type { RegistrationFormValues } from '../components/register-application-form/RegisterApplicationForm.types'
 
 export const useApplicationRegistration = (
@@ -16,22 +26,38 @@ export const useApplicationRegistration = (
   const [registrationError, setRegistrationError] = useState<{ cause: unknown }>()
   const [warnings, setWarnings] = useState<string[]>([])
   const [acknowledgeWarnings, setAcknowledgeWarnings] = useState(false)
+  const [isSubmitting, setIsSubmitting] = useState(false)
+  const hasUnsavedChanges =
+    savedRegistration !== undefined && Object.keys(getRegistrationChanges(savedRegistration, draftRegistration)).length > 0
 
-  const [createApp] = useRegisterApplicationMutation()
-  const [modifyRegistration] = useModifyRegistrationDetailsMutation()
+  const [, setKnownApplicationNames] = useMsalAccountLocalStorage<string[]>(knownApplicationsKey, [])
+  const [refreshApplications] = radixApi.endpoints.showApplications.useLazyQuery({})
+
+  const [registerApplication] = useRegisterApplicationMutation()
+  const [modifyRegistrationDetails] = useModifyRegistrationDetailsMutation()
+
+  const addApplicationNameToKnownApplications = (applicationName: string) => {
+    setKnownApplicationNames((knownApplicationNames) =>
+      knownApplicationNames.includes(applicationName)
+        ? knownApplicationNames
+        : [...knownApplicationNames, applicationName].sort((firstApplicationName, secondApplicationName) =>
+            firstApplicationName.localeCompare(secondApplicationName)
+          )
+    )
+  }
 
   /** Called to create a new application registration */
-  const createApplication = async () => {
-    const response = await createApp({
+  const createApplication = async (registration: RegistrationFormValues) => {
+    const response = await registerApplication({
       applicationRegistrationRequest: {
         applicationRegistration: {
-          adGroups: draftRegistration.adGroups,
-          adUsers: draftRegistration.adUsers,
-          configurationItem: draftRegistration.configurationItem?.toString(),
-          configBranch: draftRegistration.configBranch,
-          name: draftRegistration.name,
-          radixConfigFullName: draftRegistration.radixConfigFullName,
-          repository: draftRegistration.repository,
+          adGroups: registration.adGroups,
+          adUsers: registration.adUsers,
+          configurationItem: registration.configurationItem?.toString(),
+          configBranch: registration.configBranch,
+          name: registration.name,
+          radixConfigFullName: registration.radixConfigFullName,
+          repository: registration.repository,
           // TODO: Fix these
           //   appId: '',
           //   creator: '',
@@ -43,15 +69,24 @@ export const useApplicationRegistration = (
       },
     }).unwrap()
 
-    return response.warnings ?? []
+    const registrationWarnings = response.warnings ?? []
+
+    if (registrationWarnings.length === 0) {
+      await refreshApplications({})
+      addApplicationNameToKnownApplications(response.applicationRegistration?.name ?? registration.name)
+    }
+
+    return response
   }
 
   /** Called to update an existing application registration */
-  const updateApplication = async (savedRegistration: RegistrationFormValues) => {
+  const updateApplication = async (
+    savedRegistration: RegistrationFormValues
+  ): Promise<ApplicationRegistrationUpsertResponse> => {
     const applicationRegistrationPatch = getRegistrationChanges(savedRegistration, draftRegistration)
-    if (Object.keys(applicationRegistrationPatch).length === 0) return []
+    if (Object.keys(applicationRegistrationPatch).length === 0) return {}
 
-    const response = await modifyRegistration({
+    const response = await modifyRegistrationDetails({
       appName: savedRegistration.name,
       applicationRegistrationPatchRequest: {
         applicationRegistrationPatch,
@@ -59,38 +94,65 @@ export const useApplicationRegistration = (
       },
     }).unwrap()
 
-    return response.warnings ?? []
+    return response
   }
 
   /** Called to submit the application registration, either creating a new registration or updating an existing one */
   const submitRegistration = async (): Promise<false | undefined> => {
+    setIsSubmitting(true)
     setRegistrationError(undefined)
     setWarnings([])
     setAcknowledgeWarnings(false)
 
+    const registrationToSubmit = savedRegistration
+      ? draftRegistration
+      : { ...draftRegistration, name: sanitizeApplicationName(draftRegistration.name) }
+
     try {
-      const responseWarnings = savedRegistration ? await updateApplication(savedRegistration) : await createApplication()
-      if (responseWarnings.length > 0) {
-        setWarnings(responseWarnings)
+      const response = savedRegistration
+        ? await updateApplication(savedRegistration)
+        : await createApplication(registrationToSubmit)
+      const registrationWarnings = response.warnings ?? []
+      if (registrationWarnings.length > 0) {
+        setWarnings(registrationWarnings)
         return false
       }
-      setSavedRegistration(draftRegistration)
+      const savedValues = response.applicationRegistration
+        ? toRegistrationFormValues(response.applicationRegistration)
+        : registrationToSubmit
+      setDraftRegistration(savedValues)
+      setSavedRegistration(savedValues)
       return undefined
     } catch (error) {
       setRegistrationError({ cause: error })
       return false
+    } finally {
+      setIsSubmitting(false)
+    }
+  }
+
+  const discardRegistrationChanges = () => {
+    if (savedRegistration) {
+      setDraftRegistration(savedRegistration)
+      setRegistrationError(undefined)
+      setWarnings([])
+      setAcknowledgeWarnings(false)
     }
   }
 
   return {
     draftRegistration,
     setDraftRegistration,
+    savedRegistration,
     savedAppName: savedRegistration?.name ?? initialRegistration.name,
     isRegistered: savedRegistration !== undefined,
+    hasUnsavedChanges,
+    isSubmitting,
     registrationError,
     warnings,
     acknowledgeWarnings,
     setAcknowledgeWarnings,
     submitRegistration,
+    discardRegistrationChanges,
   }
 }
