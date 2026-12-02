@@ -31,6 +31,11 @@ export function PipelineRunTaskStepOverview({ taskStep }: Props) {
               <Typography>
                 Status: <strong>{taskStep.status}</strong>
               </Typography>
+              {taskStep.subPipelineTaskStep.statusReason && (
+                <Typography>
+                  Reason: <strong>{taskStep.subPipelineTaskStep.statusReason}</strong>
+                </Typography>
+              )}
             </div>
             {taskStep.started && (
               <div className="grid grid--gap-medium">
