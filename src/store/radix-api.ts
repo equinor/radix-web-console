@@ -3130,7 +3130,7 @@ export type Step = {
     Build StepTypeBuild
     SubPipelineStep StepTypeSubPipelineStep
     Unknown StepTypeUnknown */
-  type?: "CloneConfig" | "PipelineRunner" | "Clone" | "Build" | "SubPipelineStep" | "Unknown";
+  type: "CloneConfig" | "PipelineRunner" | "Clone" | "Build" | "SubPipelineStep" | "Unknown";
 };
 export type Job = {
   /** Branch to build from */

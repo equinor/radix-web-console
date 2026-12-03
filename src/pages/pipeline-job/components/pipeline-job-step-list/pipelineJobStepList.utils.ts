@@ -40,7 +40,7 @@ const compareSteps = (first: Step, second: Step): number => {
 }
 
 export const getNamedSteps = (steps: ReadonlyArray<Step>): ReadonlyArray<Step> => {
-  return steps.filter((step) => !!step.type && step.type !== 'SubPipelineStep').sort(compareSteps)
+  return steps.filter((step) => step.type !== 'SubPipelineStep').sort(compareSteps)
 }
 
 export const getSubPipelineSteps = (steps: ReadonlyArray<Step>): ReadonlyArray<GroupedSubPipelineSteps> => {
