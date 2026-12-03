@@ -7,6 +7,7 @@ import { PipelineRunTaskStepOverview } from './components/StepOverview'
 const testData: Array<Step> = [
   {
     name: 'sib-pipeline-step',
+    type: 'SubPipelineStep',
     status: 'Succeeded',
     started: '2019-01-21T14:49:22Z',
     ended: '2019-01-21T14:58:00Z',
