@@ -26,8 +26,8 @@ const getPublicComponentUrl = (component: Component) => {
  * Derives the publicly reachable components from raw component data by keeping
  * only those exposing a public URL through the {@link URL_VAR_NAME} variable.
  */
-export const getPublicComponents = (components: ReadonlyArray<Component> = []): PublicComponent[] =>
-  components
+export const getPublicComponents = (components: ReadonlyArray<Component> | null = []): PublicComponent[] =>
+  (components ?? [])
     .filter((component) => component.variables?.[URL_VAR_NAME])
     .map((component) => ({
       name: component.name,
@@ -130,7 +130,7 @@ const getCardBuildSource = (
 export const getEnvironmentCardProps = (
   application: Pick<Application, 'name' | 'registration'>,
   environment: Pick<EnvironmentSummary, 'name' | 'status' | 'activeDeployment' | 'branchMapping'>,
-  components?: Component[]
+  components?: Component[] | null
 ): {
   environment: EnvironmentCardEnvironment
   publicComponents: ReadonlyArray<PublicComponent>
@@ -145,12 +145,13 @@ export const getEnvironmentCardProps = (
 
 /** Aggregates deployment, components and replicas into the popover's status items. */
 export const getEnvironmentStatusItems = (
-  components: Component[] = [],
+  components: Component[] | null = [],
   deploymentStatus?: DeploymentSummary['status']
 ): StatusItem[] => {
+  const componentList = components ?? []
   const deployment = getDeploymentStatusMeta({ status: deploymentStatus })
-  const componentsStatus = getComponentsStatusMeta(components)
-  const replicasStatus = getReplicasStatusMeta(components)
+  const componentsStatus = getComponentsStatusMeta(componentList)
+  const replicasStatus = getReplicasStatusMeta(componentList)
 
   return [
     { label: 'Deployment', alertLevel: deployment.alertLevel, icon: deployment.icon },
