@@ -58,10 +58,6 @@ export const getSubPipelineSteps = (steps: ReadonlyArray<Step>): ReadonlyArray<G
     groups.set(key, group)
   }
 
-  // for (const group of groups.values()) {
-  //   group.steps.sort((firstStep, secondStep) => sortCompareDate(firstStep.started, secondStep.started))
-  // }
-
   return [...groups.values()].sort((firstGroup, secondGroup) => {
     const byPipelineName = firstGroup.pipelineName.localeCompare(secondGroup.pipelineName)
     return byPipelineName !== 0 ? byPipelineName : firstGroup.environment.localeCompare(secondGroup.environment)
