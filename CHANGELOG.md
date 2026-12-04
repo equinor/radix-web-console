@@ -2,7 +2,14 @@
 
 All notable changes to this project will be documented in this file.
 
-## [4.17.2](https://github.com/equinor/radix-web-console/compare/v4.17.1..v4.17.2) - 2026-11-26
+## [4.17.3](https://github.com/equinor/radix-web-console/compare/v4.17.2..v4.17.3) - 2026-12-04
+
+### 🐛 Bug Fixes
+
+- Show correct statuses for sub-pipeline steps (#1473) - ([b62e498](https://github.com/equinor/radix-web-console/commit/b62e498c0f7d431b62a96a4935852155d3640861)) by @nilsgstrabo in [#1473](https://github.com/equinor/radix-web-console/pull/1473)
+
+
+## [4.17.2](https://github.com/equinor/radix-web-console/compare/v4.17.1..v4.17.2) - 2026-11-27
 
 ### 🐛 Bug Fixes
 
