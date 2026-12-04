@@ -3,7 +3,12 @@ import { routes } from '../../router/routes'
 import type { Application, Component, DeploymentSummary, EnvironmentSummary } from '../../store/radix-api'
 import { getAppDeploymentUrl } from '../../utils/routing'
 import { routeWithParams } from '../../utils/string'
-import { getEnvironmentCardProps, getPublicComponents, URL_VAR_NAME } from './environmentCardContainer.utils'
+import {
+  getEnvironmentCardProps,
+  getEnvironmentStatusItems,
+  getPublicComponents,
+  URL_VAR_NAME,
+} from './environmentCardContainer.utils'
 
 describe('getPublicComponents', () => {
   const makeComponent = (name: string, publicDomain?: string): Component =>
@@ -11,6 +16,10 @@ describe('getPublicComponents', () => {
 
   it('returns an empty list when there are no components', () => {
     expect(getPublicComponents()).toEqual([])
+  })
+
+  it('returns an empty list when components is null', () => {
+    expect(getPublicComponents(null)).toEqual([])
   })
 
   it('keeps only components exposing a public domain and builds an https url', () => {
@@ -231,5 +240,11 @@ describe('getEnvironmentCardProps', () => {
         shortCommitId: '0123456',
       })
     })
+  })
+})
+
+describe('getEnvironmentStatusItems', () => {
+  it('uses empty component statuses when components is null', () => {
+    expect(getEnvironmentStatusItems(null)).toEqual(getEnvironmentStatusItems([]))
   })
 })
