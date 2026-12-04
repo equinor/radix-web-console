@@ -2,8 +2,6 @@ import { build_wrench, github, type IconData, lightbulb, pressure, radio_button_
 import type { Step } from '../../../../store/radix-api'
 import { sortCompareDate } from '../../../../utils/sort-utils'
 
-const ORCHESTRATION_STEP_NAME = 'radix-pipeline'
-const SUB_PIPELINE_STEP_NAME = 'sub-pipeline-step'
 const UNSTARTED_STEP_SORT_DATE = new Date('9999-01-01T00:00:00Z')
 
 interface GroupedSubPipelineSteps {
@@ -31,17 +29,18 @@ export const getStepIcon = (step: Step): IconData => {
 
 // Orchestration step first, then by start date. sortCompareDate always returns a number.
 const compareSteps = (first: Step, second: Step): number => {
-  if (first.name === ORCHESTRATION_STEP_NAME) {
+  if (first.type === 'PipelineRunner') {
     return -1
   }
-  if (second.name === ORCHESTRATION_STEP_NAME) {
+  if (second.type === 'PipelineRunner') {
     return 1
   }
+
   return sortCompareDate(first.started ?? UNSTARTED_STEP_SORT_DATE, second.started ?? UNSTARTED_STEP_SORT_DATE)
 }
 
 export const getNamedSteps = (steps: ReadonlyArray<Step>): ReadonlyArray<Step> => {
-  return steps.filter((step) => !!step.name && step.name !== SUB_PIPELINE_STEP_NAME).sort(compareSteps)
+  return steps.filter((step) => step.type !== 'SubPipelineStep').sort(compareSteps)
 }
 
 export const getSubPipelineSteps = (steps: ReadonlyArray<Step>): ReadonlyArray<GroupedSubPipelineSteps> => {
@@ -49,7 +48,7 @@ export const getSubPipelineSteps = (steps: ReadonlyArray<Step>): ReadonlyArray<G
 
   for (const step of steps) {
     const sub = step.subPipelineTaskStep
-    if (step.name !== SUB_PIPELINE_STEP_NAME || !sub) {
+    if (step.type !== 'SubPipelineStep' || !sub) {
       continue
     }
 
@@ -57,10 +56,6 @@ export const getSubPipelineSteps = (steps: ReadonlyArray<Step>): ReadonlyArray<G
     const group = groups.get(key) ?? { pipelineName: sub.pipelineName, environment: sub.environment, steps: [] }
     group.steps.push(step)
     groups.set(key, group)
-  }
-
-  for (const group of groups.values()) {
-    group.steps.sort((firstStep, secondStep) => sortCompareDate(firstStep.started, secondStep.started))
   }
 
   return [...groups.values()].sort((firstGroup, secondGroup) => {

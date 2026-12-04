@@ -2,7 +2,7 @@ import { Icon, Typography } from '@equinor/eds-core-react'
 import { time } from '@equinor/eds-icons'
 import clsx from 'clsx'
 import { Link } from 'react-router'
-import { RadixJobSubPipelineStepConditionBadge } from '../../../../../components/status-badges/radix-job-subpipeline-step-condition-badge'
+import { RadixJobConditionBadge } from '../../../../../components/status-badges'
 import { routes } from '../../../../../router/routes'
 import type { Step } from '../../../../../store/radix-api'
 import { routeWithParams } from '../../../../../utils/string'
@@ -44,7 +44,7 @@ export const PipelineJobSubStep = (props: PipelineJobSubStepProps) => {
             {sub?.taskName} / {sub?.name}
           </Typography>
 
-          <RadixJobSubPipelineStepConditionBadge status={sub?.status ?? 'Waiting'} />
+          <RadixJobConditionBadge status={step.status ?? 'Waiting'} />
         </div>
 
         <div className={styles.time}>

@@ -798,42 +798,6 @@ const injectedRtkApi = api.injectEndpoints({
         },
       }),
     }),
-    getTektonPipelineRuns: build.query<GetTektonPipelineRunsApiResponse, GetTektonPipelineRunsApiArg>({
-      query: (queryArg) => ({
-        url: `/applications/${queryArg.appName}/jobs/${queryArg.jobName}/pipelineruns`,
-        headers: {
-          "Impersonate-User": queryArg["Impersonate-User"],
-          "Impersonate-Group": queryArg["Impersonate-Group"],
-        },
-      }),
-    }),
-    getTektonPipelineRun: build.query<GetTektonPipelineRunApiResponse, GetTektonPipelineRunApiArg>({
-      query: (queryArg) => ({
-        url: `/applications/${queryArg.appName}/jobs/${queryArg.jobName}/pipelineruns/${queryArg.pipelineRunName}`,
-        headers: {
-          "Impersonate-User": queryArg["Impersonate-User"],
-          "Impersonate-Group": queryArg["Impersonate-Group"],
-        },
-      }),
-    }),
-    getTektonPipelineRunTasks: build.query<GetTektonPipelineRunTasksApiResponse, GetTektonPipelineRunTasksApiArg>({
-      query: (queryArg) => ({
-        url: `/applications/${queryArg.appName}/jobs/${queryArg.jobName}/pipelineruns/${queryArg.pipelineRunName}/tasks`,
-        headers: {
-          "Impersonate-User": queryArg["Impersonate-User"],
-          "Impersonate-Group": queryArg["Impersonate-Group"],
-        },
-      }),
-    }),
-    getTektonPipelineRunTask: build.query<GetTektonPipelineRunTaskApiResponse, GetTektonPipelineRunTaskApiArg>({
-      query: (queryArg) => ({
-        url: `/applications/${queryArg.appName}/jobs/${queryArg.jobName}/pipelineruns/${queryArg.pipelineRunName}/tasks/${queryArg.taskName}`,
-        headers: {
-          "Impersonate-User": queryArg["Impersonate-User"],
-          "Impersonate-Group": queryArg["Impersonate-Group"],
-        },
-      }),
-    }),
     getTektonPipelineRunTaskStepLogs: build.query<
       GetTektonPipelineRunTaskStepLogsApiResponse,
       GetTektonPipelineRunTaskStepLogsApiArg
@@ -858,18 +822,6 @@ const injectedRtkApi = api.injectEndpoints({
     >({
       query: (queryArg) => ({
         url: `/applications/${queryArg.appName}/jobs/${queryArg.jobName}/pipelineruns/${queryArg.pipelineRunName}/tasks/${queryArg.taskName}/step/${queryArg.stepName}`,
-        headers: {
-          "Impersonate-User": queryArg["Impersonate-User"],
-          "Impersonate-Group": queryArg["Impersonate-Group"],
-        },
-      }),
-    }),
-    getTektonPipelineRunTaskSteps: build.query<
-      GetTektonPipelineRunTaskStepsApiResponse,
-      GetTektonPipelineRunTaskStepsApiArg
-    >({
-      query: (queryArg) => ({
-        url: `/applications/${queryArg.appName}/jobs/${queryArg.jobName}/pipelineruns/${queryArg.pipelineRunName}/tasks/${queryArg.taskName}/steps`,
         headers: {
           "Impersonate-User": queryArg["Impersonate-User"],
           "Impersonate-Group": queryArg["Impersonate-Group"],
@@ -2042,58 +1994,6 @@ export type GetPipelineJobStepLogsApiArg = {
   /** Works only with custom setup of cluster. Allow impersonation of a comma-separated list of test groups (Required if Impersonate-User is set) */
   "Impersonate-Group"?: string;
 };
-export type GetTektonPipelineRunsApiResponse = /** status 200 List of PipelineRun-s */ PipelineRun[];
-export type GetTektonPipelineRunsApiArg = {
-  /** name of Radix application */
-  appName: string;
-  /** Name of pipeline job */
-  jobName: string;
-  /** Works only with custom setup of cluster. Allow impersonation of test users (Required if Impersonate-Group is set) */
-  "Impersonate-User"?: string;
-  /** Works only with custom setup of cluster. Allow impersonation of a comma-separated list of test groups (Required if Impersonate-User is set) */
-  "Impersonate-Group"?: string;
-};
-export type GetTektonPipelineRunApiResponse = /** status 200 List of Pipeline Runs */ PipelineRun;
-export type GetTektonPipelineRunApiArg = {
-  /** name of Radix application */
-  appName: string;
-  /** Name of pipeline job */
-  jobName: string;
-  /** Name of pipeline run */
-  pipelineRunName: string;
-  /** Works only with custom setup of cluster. Allow impersonation of test users (Required if Impersonate-Group is set) */
-  "Impersonate-User"?: string;
-  /** Works only with custom setup of cluster. Allow impersonation of a comma-separated list of test groups (Required if Impersonate-User is set) */
-  "Impersonate-Group"?: string;
-};
-export type GetTektonPipelineRunTasksApiResponse = /** status 200 List of Pipeline Run Tasks */ PipelineRunTask[];
-export type GetTektonPipelineRunTasksApiArg = {
-  /** name of Radix application */
-  appName: string;
-  /** Name of pipeline job */
-  jobName: string;
-  /** Name of pipeline run */
-  pipelineRunName: string;
-  /** Works only with custom setup of cluster. Allow impersonation of test users (Required if Impersonate-Group is set) */
-  "Impersonate-User"?: string;
-  /** Works only with custom setup of cluster. Allow impersonation of a comma-separated list of test groups (Required if Impersonate-User is set) */
-  "Impersonate-Group"?: string;
-};
-export type GetTektonPipelineRunTaskApiResponse = /** status 200 Pipeline Run Task */ PipelineRunTask;
-export type GetTektonPipelineRunTaskApiArg = {
-  /** name of Radix application */
-  appName: string;
-  /** Name of pipeline job */
-  jobName: string;
-  /** Name of pipeline run */
-  pipelineRunName: string;
-  /** Name of pipeline run task */
-  taskName: string;
-  /** Works only with custom setup of cluster. Allow impersonation of test users (Required if Impersonate-Group is set) */
-  "Impersonate-User"?: string;
-  /** Works only with custom setup of cluster. Allow impersonation of a comma-separated list of test groups (Required if Impersonate-User is set) */
-  "Impersonate-Group"?: string;
-};
 export type GetTektonPipelineRunTaskStepLogsApiResponse = /** status 200 Task step log */ string;
 export type GetTektonPipelineRunTaskStepLogsApiArg = {
   /** name of Radix application */
@@ -2131,22 +2031,6 @@ export type GetTektonPipelineRunTaskStepApiArg = {
   taskName: string;
   /** Name of pipeline run task step */
   stepName: string;
-  /** Works only with custom setup of cluster. Allow impersonation of test users (Required if Impersonate-Group is set) */
-  "Impersonate-User"?: string;
-  /** Works only with custom setup of cluster. Allow impersonation of a comma-separated list of test groups (Required if Impersonate-User is set) */
-  "Impersonate-Group"?: string;
-};
-export type GetTektonPipelineRunTaskStepsApiResponse =
-  /** status 200 List of Pipeline Run Task Steps */ PipelineRunTaskStep[];
-export type GetTektonPipelineRunTaskStepsApiArg = {
-  /** name of Radix application */
-  appName: string;
-  /** Name of pipeline job */
-  jobName: string;
-  /** Name of pipeline run */
-  pipelineRunName: string;
-  /** Name of pipeline run task */
-  taskName: string;
   /** Works only with custom setup of cluster. Allow impersonation of test users (Required if Impersonate-Group is set) */
   "Impersonate-User"?: string;
   /** Works only with custom setup of cluster. Allow impersonation of a comma-separated list of test groups (Required if Impersonate-User is set) */
@@ -2495,8 +2379,10 @@ export type AuxiliaryResourceDeployment = {
   /** Status of the auxiliary resource's deployment
     - Consistent: All replicas are running with the desired state
     - Reconciling: Waiting for new replicas to enter desired state
-    - Stopped: Replica count is set to 0 */
-  status: "Stopped" | "Consistent" | "Reconciling";
+    - Stopped: Replica count is set to 0
+    - Restarting: User has triggered restart, but this is not reconciled
+    - Outdated: Deployment is not yet updated to the active RadixDeployment */
+  status: "Stopped" | "Consistent" | "Reconciling" | "Restarting" | "Outdated";
   /** Name of the auxiliary resource's deployment */
   type?: "oauth" | "oauth-redis" | "";
 };
@@ -2828,6 +2714,14 @@ export type ApplicationRegistrationUpsertResponse = {
   applicationRegistration?: ApplicationRegistration;
   /** Warnings of upsert operation */
   warnings?: string[];
+};
+export type ErrorResponseBody = {
+  /** Underlying error details */
+  error?: string;
+  /** Message that can be printed out for the user */
+  message: string;
+  /** Type of error */
+  type: "server" | "missing" | "user" | "forbidden";
 };
 export type ApplicationRegistrationRequest = {
   /** AcknowledgeWarnings acknowledge all warnings */
@@ -3206,28 +3100,8 @@ export type SubPipelineTaskStep = {
   pipelineName: string;
   /** PipelineRunName of the task */
   pipelineRunName: string;
-  /** Status of the step */
-  status?:
-    | "Starting"
-    | "Started"
-    | "Running"
-    | "Succeeded"
-    | "Failed"
-    | "Waiting"
-    | "ToBeRetried"
-    | "TaskRunCancelled"
-    | "TaskRunTimeout"
-    | "ResolvingTaskRef"
-    | "ResolvingStepActionRef"
-    | "TaskRunImagePullFailed"
-    | "TaskRunResultLargerThanAllowedLimit"
-    | "TaskRunStopSidecarFailed"
-    | "InvalidParamValue"
-    | "TaskRunResolutionFailed"
-    | "TaskRunValidationFailedTaskValidationFailed"
-    | "ResourceVerificationFailed"
-    | "FailureIgnored"
-    | "Error";
+  /** Status reason of the step */
+  statusReason?: string;
   /** TaskName of the task */
   taskName: string;
 };
@@ -3256,7 +3130,7 @@ export type Step = {
     Build StepTypeBuild
     SubPipelineStep StepTypeSubPipelineStep
     Unknown StepTypeUnknown */
-  type?: "CloneConfig" | "PipelineRunner" | "Clone" | "Build" | "SubPipelineStep" | "Unknown";
+  type: "CloneConfig" | "PipelineRunner" | "Clone" | "Build" | "SubPipelineStep" | "Unknown";
 };
 export type Job = {
   /** Branch to build from */
@@ -3328,182 +3202,6 @@ export type Job = {
   triggeredFromWebhook: boolean;
   /** Defaults to true. */
   useBuildCache?: boolean | null;
-};
-export type PipelineRun = {
-  /** Ended timestamp */
-  ended?: string;
-  /** Env Environment of the pipeline run */
-  env: string;
-  /** KubeName Name of the pipeline run in the namespace */
-  kubeName: string;
-  /** Name Original name of the pipeline run */
-  name: string;
-  /** Started timestamp */
-  started?: string;
-  /** Status of the step
-    Started TaskRunReasonStarted is the reason set when the TaskRun has just started
-    Running TaskRunReasonRunning is the reason set when the TaskRun is running
-    Succeeded TaskRunReasonSuccessful is the reason set when the TaskRun completed successfully
-    Failed TaskRunReasonFailed is the reason set when the TaskRun completed with a failure
-    ToBeRetried TaskRunReasonToBeRetried is the reason set when the last TaskRun execution failed, and will be retried
-    TaskRunCancelled TaskRunReasonCancelled is the reason set when the TaskRun is cancelled by the user
-    TaskRunTimeout TaskRunReasonTimedOut is the reason set when one TaskRun execution has timed out
-    TaskRunImagePullFailed TaskRunReasonImagePullFailed is the reason set when the step of a task fails due to image not being pulled
-    TaskRunResultLargerThanAllowedLimit TaskRunReasonResultLargerThanAllowedLimit is the reason set when one of the results exceeds its maximum allowed limit of 1 KB
-    TaskRunStopSidecarFailed TaskRunReasonStopSidecarFailed indicates that the sidecar is not properly stopped.
-    InvalidParamValue TaskRunReasonInvalidParamValue indicates that the TaskRun Param input value is not allowed.
-    TaskRunResolutionFailed TaskRunReasonFailedResolution indicated that the reason for failure status is  that references within the TaskRun could not be resolved
-    TaskRunValidationFailed TaskRunReasonFailedValidation indicated that the reason for failure status is  that taskrun failed runtime validation
-    TaskValidationFailed TaskRunReasonTaskFailedValidation indicated that the reason for failure status is  that task failed runtime validation
-    ResourceVerificationFailed TaskRunReasonResourceVerificationFailed indicates that the task fails the trusted resource verification,  it could be the content has changed, signature is invalid or public key is invalid
-    FailureIgnored TaskRunReasonFailureIgnored is the reason set when the Taskrun has failed due to pod execution error and the failure is ignored for the owning PipelineRun.  TaskRuns failed due to reconciler/validation error should not use this reason. */
-  status?:
-    | "Started"
-    | "Running"
-    | "Succeeded"
-    | "Failed"
-    | "ToBeRetried"
-    | "TaskRunCancelled"
-    | "TaskRunTimeout"
-    | "TaskRunImagePullFailed"
-    | "TaskRunResultLargerThanAllowedLimit"
-    | "TaskRunStopSidecarFailed"
-    | "InvalidParamValue"
-    | "TaskRunResolutionFailed"
-    | "TaskRunValidationFailed"
-    | "TaskValidationFailed"
-    | "ResourceVerificationFailed"
-    | "FailureIgnored";
-  /** StatusMessage of the task */
-  statusMessage?: string;
-};
-export type PipelineRunTask = {
-  /** Ended timestamp */
-  ended?: string;
-  /** KubeName Name of the pipeline run in the namespace */
-  kubeName: string;
-  /** Name of the task */
-  name: string;
-  /** PipelineName of the task */
-  pipelineName: string;
-  /** PipelineRunEnv Environment of the pipeline run */
-  pipelineRunEnv: string;
-  /** Started timestamp */
-  started?: string;
-  /** Status of the task
-    Started PipelineRunReasonStarted is the reason set when the PipelineRun has just started
-    Running PipelineRunReasonRunning is the reason set when the PipelineRun is running
-    Succeeded PipelineRunReasonSuccessful is the reason set when the PipelineRun completed successfully
-    Completed PipelineRunReasonCompleted is the reason set when the PipelineRun completed successfully with one or more skipped Tasks
-    Failed PipelineRunReasonFailed is the reason set when the PipelineRun completed with a failure
-    Cancelled PipelineRunReasonCancelled is the reason set when the PipelineRun cancelled by the user  This reason may be found with a corev1.ConditionFalse status, if the cancellation was processed successfully  This reason may be found with a corev1.ConditionUnknown status, if the cancellation is being processed or failed
-    PipelineRunPending PipelineRunReasonPending is the reason set when the PipelineRun is in the pending state
-    PipelineRunTimeout PipelineRunReasonTimedOut is the reason set when the PipelineRun has timed out
-    PipelineRunStopping PipelineRunReasonStopping indicates that no new Tasks will be scheduled by the controller, and the  pipeline will stop once all running tasks complete their work
-    CancelledRunningFinally PipelineRunReasonCancelledRunningFinally indicates that pipeline has been gracefully cancelled  and no new Tasks will be scheduled by the controller, but final tasks are now running
-    StoppedRunningFinally PipelineRunReasonStoppedRunningFinally indicates that pipeline has been gracefully stopped  and no new Tasks will be scheduled by the controller, but final tasks are now running
-    CouldntGetPipeline PipelineRunReasonCouldntGetPipeline  ReasonCouldntGetPipeline indicates that the reason for the failure status is that the  associated Pipeline couldn't be retrieved
-    InvalidPipelineResourceBindings PipelineRunReasonInvalidBindings  ReasonInvalidBindings indicates that the reason for the failure status is that the  PipelineResources bound in the PipelineRun didn't match those declared in the Pipeline
-    InvalidWorkspaceBindings PipelineRunReasonInvalidWorkspaceBinding  ReasonInvalidWorkspaceBinding indicates that a Pipeline expects a workspace but a  PipelineRun has provided an invalid binding.
-    InvalidTaskRunSpecs PipelineRunReasonInvalidTaskRunSpec  ReasonInvalidTaskRunSpec indicates that PipelineRun.Spec.TaskRunSpecs[].PipelineTaskName is defined with  a not exist taskName in pipelineSpec.
-    ParameterTypeMismatch PipelineRunReasonParameterTypeMismatch  ReasonParameterTypeMismatch indicates that the reason for the failure status is that  parameter(s) declared in the PipelineRun do not have the some declared type as the  parameters(s) declared in the Pipeline that they are supposed to override.
-    ObjectParameterMissKeys PipelineRunReasonObjectParameterMissKeys  ReasonObjectParameterMissKeys indicates that the object param value provided from PipelineRun spec  misses some keys required for the object param declared in Pipeline spec.
-    ParamArrayIndexingInvalid PipelineRunReasonParamArrayIndexingInvalid  ReasonParamArrayIndexingInvalid indicates that the use of param array indexing is not under correct api fields feature gate  or the array is out of bound.
-    CouldntGetTask PipelineRunReasonCouldntGetTask  ReasonCouldntGetTask indicates that the reason for the failure status is that the  associated Pipeline's Tasks couldn't all be retrieved
-    ParameterMissing PipelineRunReasonParameterMissing  ReasonParameterMissing indicates that the reason for the failure status is that the  associated PipelineRun didn't provide all the required parameters
-    PipelineValidationFailed PipelineRunReasonFailedValidation  ReasonFailedValidation indicates that the reason for failure status is  that pipelinerun failed runtime validation
-    CouldntGetPipelineResult PipelineRunReasonCouldntGetPipelineResult indicates that the pipeline fails to retrieve the  referenced result. This could be due to failed TaskRuns or Runs that were supposed to produce  the results
-    PipelineInvalidGraph PipelineRunReasonInvalidGraph  ReasonInvalidGraph indicates that the reason for the failure status is that the  associated Pipeline is an invalid graph (a.k.a wrong order, cycle, …)
-    PipelineRunCouldntCancel PipelineRunReasonCouldntCancel  ReasonCouldntCancel indicates that a PipelineRun was cancelled but attempting to update  all of the running TaskRuns as cancelled failed.
-    PipelineRunCouldntTimeOut PipelineRunReasonCouldntTimeOut  ReasonCouldntTimeOut indicates that a PipelineRun was timed out but attempting to update  all of the running TaskRuns as timed out failed.
-    InvalidMatrixParameterTypes PipelineRunReasonInvalidMatrixParameterTypes  ReasonInvalidMatrixParameterTypes indicates a matrix contains invalid parameter types
-    InvalidTaskResultReference PipelineRunReasonInvalidTaskResultReference  ReasonInvalidTaskResultReference indicates a task result was declared  but was not initialized by that task
-    RequiredWorkspaceMarkedOptional PipelineRunReasonRequiredWorkspaceMarkedOptional  ReasonRequiredWorkspaceMarkedOptional indicates an optional workspace  has been passed to a Task that is expecting a non-optional workspace
-    ResolvingPipelineRef PipelineRunReasonResolvingPipelineRef  ReasonResolvingPipelineRef indicates that the PipelineRun is waiting for  its pipelineRef to be asynchronously resolved.
-    ResourceVerificationFailed PipelineRunReasonResourceVerificationFailed  ReasonResourceVerificationFailed indicates that the pipeline fails the trusted resource verification,  it could be the content has changed, signature is invalid or public key is invalid
-    CreateRunFailed PipelineRunReasonCreateRunFailed  ReasonCreateRunFailed indicates that the pipeline fails to create the taskrun or other run resources
-    CELEvaluationFailed PipelineRunReasonCELEvaluationFailed  ReasonCELEvaluationFailed indicates the pipeline fails the CEL evaluation
-    InvalidParamValue PipelineRunReasonInvalidParamValue indicates that the PipelineRun Param input value is not allowed. */
-  status?:
-    | "Started"
-    | "Running"
-    | "Succeeded"
-    | "Completed"
-    | "Failed"
-    | "Cancelled"
-    | "PipelineRunPending"
-    | "PipelineRunTimeout"
-    | "PipelineRunStopping"
-    | "CancelledRunningFinally"
-    | "StoppedRunningFinally"
-    | "CouldntGetPipeline"
-    | "InvalidPipelineResourceBindings"
-    | "InvalidWorkspaceBindings"
-    | "InvalidTaskRunSpecs"
-    | "ParameterTypeMismatch"
-    | "ObjectParameterMissKeys"
-    | "ParamArrayIndexingInvalid"
-    | "CouldntGetTask"
-    | "ParameterMissing"
-    | "PipelineValidationFailed"
-    | "CouldntGetPipelineResult"
-    | "PipelineInvalidGraph"
-    | "PipelineRunCouldntCancel"
-    | "PipelineRunCouldntTimeOut"
-    | "InvalidMatrixParameterTypes"
-    | "InvalidTaskResultReference"
-    | "RequiredWorkspaceMarkedOptional"
-    | "ResolvingPipelineRef"
-    | "ResourceVerificationFailed"
-    | "CreateRunFailed"
-    | "CELEvaluationFailed"
-    | "InvalidParamValue";
-  /** StatusMessage of the task */
-  statusMessage?: string;
-};
-export type PipelineRunTaskStep = {
-  /** Ended timestamp */
-  ended?: string;
-  /** Name of the step */
-  name: string;
-  /** Started timestamp */
-  started?: string;
-  /** Status of the task
-    Started TaskRunReasonStarted is the reason set when the TaskRun has just started
-    Running TaskRunReasonRunning is the reason set when the TaskRun is running
-    Succeeded TaskRunReasonSuccessful is the reason set when the TaskRun completed successfully
-    Failed TaskRunReasonFailed is the reason set when the TaskRun completed with a failure
-    ToBeRetried TaskRunReasonToBeRetried is the reason set when the last TaskRun execution failed, and will be retried
-    TaskRunCancelled TaskRunReasonCancelled is the reason set when the TaskRun is cancelled by the user
-    TaskRunTimeout TaskRunReasonTimedOut is the reason set when one TaskRun execution has timed out
-    TaskRunImagePullFailed TaskRunReasonImagePullFailed is the reason set when the step of a task fails due to image not being pulled
-    TaskRunResultLargerThanAllowedLimit TaskRunReasonResultLargerThanAllowedLimit is the reason set when one of the results exceeds its maximum allowed limit of 1 KB
-    TaskRunStopSidecarFailed TaskRunReasonStopSidecarFailed indicates that the sidecar is not properly stopped.
-    InvalidParamValue TaskRunReasonInvalidParamValue indicates that the TaskRun Param input value is not allowed.
-    TaskRunResolutionFailed TaskRunReasonFailedResolution indicated that the reason for failure status is  that references within the TaskRun could not be resolved
-    TaskRunValidationFailed TaskRunReasonFailedValidation indicated that the reason for failure status is  that taskrun failed runtime validation
-    TaskValidationFailed TaskRunReasonTaskFailedValidation indicated that the reason for failure status is  that task failed runtime validation
-    ResourceVerificationFailed TaskRunReasonResourceVerificationFailed indicates that the task fails the trusted resource verification,  it could be the content has changed, signature is invalid or public key is invalid
-    FailureIgnored TaskRunReasonFailureIgnored is the reason set when the Taskrun has failed due to pod execution error and the failure is ignored for the owning PipelineRun.  TaskRuns failed due to reconciler/validation error should not use this reason. */
-  status?:
-    | "Started"
-    | "Running"
-    | "Succeeded"
-    | "Failed"
-    | "ToBeRetried"
-    | "TaskRunCancelled"
-    | "TaskRunTimeout"
-    | "TaskRunImagePullFailed"
-    | "TaskRunResultLargerThanAllowedLimit"
-    | "TaskRunStopSidecarFailed"
-    | "InvalidParamValue"
-    | "TaskRunResolutionFailed"
-    | "TaskRunValidationFailed"
-    | "TaskValidationFailed"
-    | "ResourceVerificationFailed"
-    | "FailureIgnored";
-  /** StatusMessage of the task */
-  statusMessage?: string;
 };
 export type PipelineParametersApplyConfig = {
   /** DeployExternalDNS deploy external DNS */
@@ -3672,13 +3370,8 @@ export const {
   useGetApplicationJobsQuery,
   useGetApplicationJobQuery,
   useGetPipelineJobStepLogsQuery,
-  useGetTektonPipelineRunsQuery,
-  useGetTektonPipelineRunQuery,
-  useGetTektonPipelineRunTasksQuery,
-  useGetTektonPipelineRunTaskQuery,
   useGetTektonPipelineRunTaskStepLogsQuery,
   useGetTektonPipelineRunTaskStepQuery,
-  useGetTektonPipelineRunTaskStepsQuery,
   useRerunApplicationJobMutation,
   useStopApplicationJobMutation,
   useListPipelinesQuery,
