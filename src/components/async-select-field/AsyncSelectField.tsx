@@ -20,7 +20,11 @@ type AsyncSelectFieldProps<Option, IsMulti extends boolean, Group extends GroupB
  * For single-value selects, pass `renderInfoPopoverContent` to show an info button
  * whose popover displays details for the selected option.
  */
-export const AsyncSelectField = <Option, IsMulti extends boolean = false, Group extends GroupBase<Option> = GroupBase<Option>>(
+export const AsyncSelectField = <
+  Option,
+  IsMulti extends boolean = false,
+  Group extends GroupBase<Option> = GroupBase<Option>,
+>(
   props: AsyncSelectFieldProps<Option, IsMulti, Group>
 ) => {
   const { label, helperText, className, components: componentOverrides, ...selectProps } = props

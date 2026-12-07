@@ -72,12 +72,12 @@ export const CreateApplicationWizard = (props: CreateApplicationWizardProps) => 
       title: 'Add Deploy Key',
       skipCheckMark: true,
       nextButtonText: "I've added the deploy key",
-      content: <AddDeployKeyStep registration={setupRegistration} secrets={secrets ?? {}} />,
+      content: <AddDeployKeyStep registration={setupRegistration} secrets={secrets} />,
     },
     {
       title: '(Optional) Add Webhook',
       skipCheckMark: true,
-      content: <AddWebhookStep registration={setupRegistration} secrets={secrets ?? {}} />,
+      content: <AddWebhookStep registration={setupRegistration} secrets={secrets} />,
       nextButtonText: 'Continue',
     },
     {

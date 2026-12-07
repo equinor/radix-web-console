@@ -33,10 +33,7 @@ export const ConfigurationItemSelect = (props: ConfigurationItemSelectProps) => 
     isLoading: isLoadingCurrentItem,
     isError: isCurrentItemError,
     error: currentItemError,
-  } = useGetApplicationQuery(
-    { appId: configurationItem ?? 0 },
-    { skip: !hasConfigurationItem }
-  )
+  } = useGetApplicationQuery({ appId: configurationItem ?? 0 }, { skip: !hasConfigurationItem })
 
   // Debounce the whole load so the callback belongs to the request it triggered;
   // lodash's debounce returns undefined for swallowed calls, so a debounced promise can't be awaited.

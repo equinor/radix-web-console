@@ -30,12 +30,7 @@ export const JobStepLogs = (props: StepLogsProps) => {
             <HistoricalLog appName={appName} jobName={jobName} step={step} />
           ) : (
             <AsyncResource asyncState={log.state}>
-              <StreamingLog
-                eventStreamUrl={log.eventStreamUrl}
-                copy
-                download
-                downloadCb={log.downloadLog}
-              />
+              <StreamingLog eventStreamUrl={log.eventStreamUrl} copy download downloadCb={log.downloadLog} />
             </AsyncResource>
           )}
         </Accordion.Panel>

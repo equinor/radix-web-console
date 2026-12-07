@@ -37,6 +37,11 @@ export const CreateApplicationPage = () => {
     : INITIAL_REGISTRATION
   const initialStep = appName ? APPLY_CONFIG_STEP_INDEX : 0
 
+  // If there are any pre-existing apply-config jobs, get the latest one
+  const initialApplyConfigJob = getLatestPipelineJob(
+    application?.jobs?.filter((job) => job.pipeline === 'apply-config')
+  )
+
   return (
     <div className={styles.bg}>
       <div className={styles.centeredLayout}>
@@ -46,7 +51,7 @@ export const CreateApplicationPage = () => {
             initialRegistration={initialRegistration}
             initialStep={initialStep}
             isRegistered={Boolean(appName)}
-            initialApplyJob={getLatestPipelineJob(application?.jobs?.filter((job) => job.pipeline === 'apply-config'))}
+            initialApplyJob={initialApplyConfigJob}
           />
         </AsyncResource>
       </div>

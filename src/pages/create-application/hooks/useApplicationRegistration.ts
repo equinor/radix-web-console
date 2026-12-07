@@ -28,7 +28,8 @@ export const useApplicationRegistration = (
   const [acknowledgeWarnings, setAcknowledgeWarnings] = useState(false)
   const [isSubmitting, setIsSubmitting] = useState(false)
   const hasUnsavedChanges =
-    savedRegistration !== undefined && Object.keys(getRegistrationChanges(savedRegistration, draftRegistration)).length > 0
+    savedRegistration !== undefined &&
+    Object.keys(getRegistrationChanges(savedRegistration, draftRegistration)).length > 0
 
   const [, setKnownApplicationNames] = useMsalAccountLocalStorage<string[]>(knownApplicationsKey, [])
   const [refreshApplications] = radixApi.endpoints.showApplications.useLazyQuery({})

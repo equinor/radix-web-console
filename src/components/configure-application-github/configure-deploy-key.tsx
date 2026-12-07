@@ -7,8 +7,8 @@ import type { ApplicationRegistration, DeployKeyAndSecret } from '../../store/ra
 import { ExternalLink } from '../link/external-link'
 
 interface Props {
-  app: ApplicationRegistration
-  deployKey?: DeployKeyAndSecret
+  app: Pick<ApplicationRegistration, 'name' | 'repository'>
+  deployKey?: Pick<DeployKeyAndSecret, 'publicDeployKey'>
 }
 
 export const ConfigureDeployKey = ({ app, deployKey }: Props) => {
