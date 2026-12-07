@@ -29,6 +29,8 @@ export const AUXILIARY_RESOURCE_DEPLOYMENT_STATUS_MAP = {
   Consistent: { alertLevel: 'None', priority: 0, icon: <Icon data={check} /> },
   Stopped: { alertLevel: 'None', priority: 1, icon: <Icon data={stop_circle} /> },
   Reconciling: { alertLevel: 'Loading', priority: 2, icon: <CircularProgress size={16} /> },
+  Restarting: { alertLevel: 'Loading', priority: 3, icon: <CircularProgress size={16} /> },
+  Outdated: { alertLevel: 'Warning', priority: 4, icon: <Icon data={warning_outlined} /> },
 } as const satisfies Record<SupportedStatusValues['AuxiliaryResourceDeploymentStatus'], StatusMeta>
 
 export const DEPLOYMENT_STATUS_MAP = {
