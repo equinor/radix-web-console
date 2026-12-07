@@ -1,10 +1,13 @@
+.bg {
+  background-color: white;
+}
+
 .centeredLayout {
   margin-left: auto;
   margin-right: auto;
-  background-color: white;
-  padding: 1rem 10rem;
   min-height: 100vh;
 
   width: 100%;
-  max-width: var(--layout-max-width);
+  max-width: 55.5rem;
+  padding: var(--eds_spacing_medium);
 }

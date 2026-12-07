@@ -1,5 +1,4 @@
-import type { JobSummary, Step } from '../../store/radix-api'
-import { dataSorter, sortCompareDate } from '../sort-utils'
+import type { Step } from '../../store/radix-api'
 
 export function getPipelineStepTitle(step: Step): string {
   switch (step.type) {

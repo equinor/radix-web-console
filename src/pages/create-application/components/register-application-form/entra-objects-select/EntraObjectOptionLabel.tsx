@@ -2,8 +2,8 @@ import { Icon } from '@equinor/eds-core-react'
 import { computer, group } from '@equinor/eds-icons'
 import clsx from 'clsx'
 import { components, type GroupBase, type MultiValueGenericProps } from 'react-select'
-import type { EntraObjectOption } from './entraObjectsSelect.types'
 import styles from './entraObjectsSelect.module.css'
+import type { EntraObjectOption } from './entraObjectsSelect.types'
 
 /** Chip label for a selected Entra object, with a type icon and a warning tint for unknown ids */
 export const EntraObjectOptionLabel = (

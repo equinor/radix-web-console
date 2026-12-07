@@ -1,8 +1,9 @@
 import { Button, Icon, Typography } from '@equinor/eds-core-react'
 import { arrow_forward } from '@equinor/eds-icons'
 import clsx from 'clsx'
-import { Outlet } from 'react-router'
+import { Link, Outlet } from 'react-router'
 import { Banner } from '../../components/banner/Banner'
+import { DeleteApplicationButton } from '../../components/delete-application-button/DeleteApplicationButton'
 import { DocumentTitle } from '../../components/document-title'
 import { LayoutApp } from '../../components/layout-app'
 import { hasAppliedRadixConfig } from '../../domain/radix-config/radixConfig.utils'
@@ -13,7 +14,15 @@ import { withRouteParams } from '../../utils/router'
 import { routeWithParams } from '../../utils/string'
 import styles from './applicationLayout.module.css'
 
-export function ApplicationLayout({ appName }: { appName: string }) {
+interface ApplicationLayoutProps {
+  readonly appName: string
+}
+
+/**
+ * Common layout for a single application.
+ * Will only render child pages if the application's Radix configuration has been applied.
+ */
+export function ApplicationLayout({ appName }: ApplicationLayoutProps) {
   const { data: application, isSuccess } = useGetApplicationQuery({ appName }, { pollingInterval })
 
   const isAppliedRadixConfig = application ? hasAppliedRadixConfig(application) : undefined
@@ -37,10 +46,13 @@ export function ApplicationLayout({ appName }: { appName: string }) {
             </Typography>
             <Typography>The setup page opens at "Apply Config". You can return to earlier steps if needed.</Typography>
             <div>
-              <Button href={routeWithParams(routes.createApplication, { appName })}>
+              <Button to={routeWithParams(routes.createApplication, { appName })} as={Link}>
                 Continue with application setup
                 <Icon data={arrow_forward} />
               </Button>
+            </div>
+            <div>
+              <DeleteApplicationButton appName={appName} />
             </div>
           </div>
         )}

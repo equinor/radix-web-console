@@ -38,16 +38,18 @@ export const CreateApplicationPage = () => {
   const initialStep = appName ? APPLY_CONFIG_STEP_INDEX : 0
 
   return (
-    <div className={styles.centeredLayout}>
-      <AsyncResource asyncState={applicationState}>
-        <CreateApplicationWizard
-          key={appName}
-          initialRegistration={initialRegistration}
-          initialStep={initialStep}
-          isRegistered={Boolean(appName)}
-          initialApplyJob={getLatestPipelineJob(application?.jobs?.filter((job) => job.pipeline === 'apply-config'))}
-        />
-      </AsyncResource>
+    <div className={styles.bg}>
+      <div className={styles.centeredLayout}>
+        <AsyncResource asyncState={applicationState}>
+          <CreateApplicationWizard
+            key={appName}
+            initialRegistration={initialRegistration}
+            initialStep={initialStep}
+            isRegistered={Boolean(appName)}
+            initialApplyJob={getLatestPipelineJob(application?.jobs?.filter((job) => job.pipeline === 'apply-config'))}
+          />
+        </AsyncResource>
+      </div>
     </div>
   )
 }

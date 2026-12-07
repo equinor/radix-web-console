@@ -1,5 +1,5 @@
-import type { EntraItem } from '../../../../store/ms-graph-api'
-import type { EntraObjectOption, EntraObjectType, EntraObjectsSelection } from './entraObjectsSelect.types'
+import type { EntraItem } from '../../../../../store/ms-graph-api'
+import type { EntraObjectOption, EntraObjectsSelection, EntraObjectType } from './entraObjectsSelect.types'
 
 /** Builds select options from stored ids, marking ids that Entra could not resolve */
 export const toEntraObjectOptions = (

@@ -6,32 +6,7 @@ import {
   useTriggerPipelineApplyConfigMutation,
 } from '../../../store/radix-api'
 import { getFetchErrorMessage } from '../../../store/utils/parse-errors'
-
-/**
- * What a job status means for the onboarding prompt specifically. A stopped job is shown as failed
- * because, for the user, the outcome is the same.
- */
-const JOB_STATUS_TO_PROMPT_STATUS: Readonly<Record<NonNullable<JobSummary['status']>, ApplyConfigPromptStatus>> = {
-  Queued: 'in-progress',
-  Waiting: 'in-progress',
-  Running: 'in-progress',
-  Stopping: 'in-progress',
-  Failed: 'failed',
-  Stopped: 'failed',
-  StoppedNoChanges: 'failed',
-  Succeeded: 'not-started',
-}
-
-/** Decides what the prompt should say based on the most recent pipeline job. Only meaningful while the config is not applied. */
-export const getApplyConfigPromptStatus = (latestJob?: JobSummary): ApplyConfigPromptStatus => {
-  if (!latestJob?.status) return 'not-started'
-  return JOB_STATUS_TO_PROMPT_STATUS[latestJob.status] ?? 'not-started'
-}
-
-export type ApplyConfigPromptStatus = 'not-started' | 'in-progress' | 'failed' | 'succeeded'
-
-const isJobFinished = (status: JobSummary['status']) =>
-  status === 'Succeeded' || status === 'Failed' || status === 'Stopped' || status === 'StoppedNoChanges'
+import { getApplyConfigJobStatus, isApplyConfigJobFinished } from './applyConfigJob.utils'
 
 export const useApplyConfigJob = (appName: string, initialApplyJob?: JobSummary) => {
   const [initialJob] = useState(initialApplyJob)
@@ -39,40 +14,25 @@ export const useApplyConfigJob = (appName: string, initialApplyJob?: JobSummary)
   const [applyError, setApplyError] = useState<{ cause: unknown }>()
   const [triggerApplyConfig, { isLoading: isApplying }] = useTriggerPipelineApplyConfigMutation()
 
-  const trackedJob = submittedJob ?? initialJob
   const {
-    currentData: job,
+    currentData: polledJob,
     isError: isJobError,
     error: jobError,
   } = useGetApplicationJobQuery(
     { appName, jobName: submittedJob?.name ?? '' },
     {
-      skip: !submittedJob?.name || isJobFinished(submittedJob.status),
+      skip: !submittedJob?.name || isApplyConfigJobFinished(submittedJob.status),
       pollingInterval,
     }
   )
-  const latestJob = trackedJob
-    ? { ...trackedJob, status: submittedJob ? (job?.status ?? trackedJob.status) : trackedJob.status }
-    : undefined
-  const isApplySucceeded = latestJob?.status === 'Succeeded'
+  const latestJob = submittedJob ? { ...submittedJob, status: polledJob?.status ?? submittedJob.status } : initialJob
+  const status = getApplyConfigJobStatus(latestJob)
 
   useEffect(() => {
-    if (submittedJob && !isJobFinished(submittedJob.status) && isJobFinished(job?.status)) {
-      setSubmittedJob({ ...submittedJob, status: job?.status })
+    if (submittedJob && !isApplyConfigJobFinished(submittedJob.status) && isApplyConfigJobFinished(polledJob?.status)) {
+      setSubmittedJob({ ...submittedJob, status: polledJob?.status })
     }
-  }, [submittedJob, job?.status])
-
-  let status: ApplyConfigPromptStatus = getApplyConfigPromptStatus(latestJob)
-  if (isApplySucceeded) {
-    status = 'succeeded'
-  } else if (latestJob && !latestJob.status) {
-    status = 'in-progress'
-  }
-
-  let jobErrorMessage: string | undefined
-  if (isJobError) {
-    jobErrorMessage = getFetchErrorMessage(jobError) ?? 'Unknown error'
-  }
+  }, [submittedJob, polledJob?.status])
 
   const applyConfig = async () => {
     setApplyError(undefined)
@@ -81,7 +41,7 @@ export const useApplyConfigJob = (appName: string, initialApplyJob?: JobSummary)
         appName,
         pipelineParametersApplyConfig: { deployExternalDNS: false },
       }).unwrap()
-      console.log(newJob)
+
       if (!newJob.name) throw new Error('The pipeline job response did not include a name.')
       setSubmittedJob(newJob)
     } catch (error) {
@@ -93,10 +53,9 @@ export const useApplyConfigJob = (appName: string, initialApplyJob?: JobSummary)
     status,
     latestJob,
     isApplying,
-    isApplySucceeded,
     isTrackingSubmittedJob: Boolean(submittedJob),
     applyConfig,
     applyErrorMessage: applyError ? (getFetchErrorMessage(applyError.cause) ?? 'Unknown error') : undefined,
-    jobErrorMessage,
+    jobErrorMessage: isJobError ? (getFetchErrorMessage(jobError) ?? 'Unknown error') : undefined,
   }
 }

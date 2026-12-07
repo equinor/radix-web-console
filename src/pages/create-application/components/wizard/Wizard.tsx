@@ -8,6 +8,7 @@ export type WizardStep = {
   title: string
   titleShort?: string
   skipCheckMark?: boolean
+  isFailed?: boolean
   content: React.ReactNode
   nextDisabled?: boolean
   previousDisabled?: boolean
@@ -78,6 +79,7 @@ export const Wizard = (props: WizardProps) => {
   return (
     <div ref={wizardRef} className={styles.layout}>
       <WizardProgressIndicator
+        className={styles.progressIndicator}
         currentStep={currentStep}
         steps={props.steps}
         onNavigate={navigateToStep}
@@ -86,7 +88,9 @@ export const Wizard = (props: WizardProps) => {
       />
 
       <div>
-        <Typography variant="h1">{currentNode.title}</Typography>
+        <Typography variant="h1" className={styles.title}>
+          {currentNode.title}
+        </Typography>
         <div>{currentNode.content}</div>
       </div>
 

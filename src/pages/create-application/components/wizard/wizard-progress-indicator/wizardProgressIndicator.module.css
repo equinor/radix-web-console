@@ -1,9 +1,6 @@
 .steps {
   display: flex;
   gap: var(--eds_spacing_small);
-  margin: 0;
-  padding: 0;
-  list-style: none;
   width: 100%;
 }
 
@@ -58,11 +55,6 @@
   flex-shrink: 0;
 }
 
-.label.label {
-  color: inherit;
-  white-space: nowrap;
-}
-
 .done {
   color: var(--eds_interactive_primary__resting);
 
@@ -81,10 +73,6 @@
     background-color: var(--eds_interactive_danger__resting);
     border-color: var(--eds_interactive_danger__resting);
     color: var(--eds_text_static_icons__primary_white);
-  }
-
-  .label.label {
-    font-weight: 500;
   }
 }
 

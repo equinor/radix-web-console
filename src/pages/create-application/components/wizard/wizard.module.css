@@ -3,6 +3,14 @@
   gap: var(--eds_spacing_medium);
 }
 
+.progressIndicator {
+  margin-top: var(--eds_spacing_medium);
+}
+
+.title.title {
+  margin-bottom: var(--eds_spacing_medium);
+}
+
 .actions {
   display: flex;
   gap: var(--eds_spacing_medium);

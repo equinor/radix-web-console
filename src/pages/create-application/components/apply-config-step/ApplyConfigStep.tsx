@@ -1,36 +1,31 @@
 import { Button, Icon, Typography } from '@equinor/eds-core-react'
 import { external_link } from '@equinor/eds-icons'
 import { Link } from 'react-router'
-import { Banner } from '../../../components/banner/Banner'
-import { LoadingButton } from '../../../components/button/loading-button'
-import { externalUrls } from '../../../externalUrls'
-import { routes } from '../../../router/routes'
-import { routeWithParams } from '../../../utils/string'
-import type { useApplyConfigJob } from '../hooks/useApplyConfigJob'
+import { Banner } from '../../../../components/banner/Banner'
+import { LoadingButton } from '../../../../components/button/loading-button'
+import { externalUrls } from '../../../../externalUrls'
+import { routes } from '../../../../router/routes'
+import { routeWithParams } from '../../../../utils/string'
+import type { useApplyConfigJob } from '../../hooks/useApplyConfigJob'
+import { RadixConfigSource } from '../radix-config-source/RadixConfigSource'
+import type { RegistrationFormValues } from '../register-application-form/RegisterApplicationForm.types'
+import { ApplyConfigLog } from './ApplyConfigLog'
+import { ApplyConfigSuccess } from './ApplyConfigSuccess'
 import styles from './applyConfigStep.module.css'
-import { RadixConfigSource } from './radix-config-source/RadixConfigSource'
-import type { RegistrationFormValues } from './register-application-form/RegisterApplicationForm.types'
 
 interface ApplyConfigStepProps {
-  registration: Pick<RegistrationFormValues, 'name' | 'repository' | 'configBranch' | 'radixConfigFullName'>
-  applyConfig: Omit<ReturnType<typeof useApplyConfigJob>, 'isApplySucceeded'>
+  readonly registration: Pick<RegistrationFormValues, 'name' | 'repository' | 'configBranch' | 'radixConfigFullName'>
+  readonly applyConfig: ReturnType<typeof useApplyConfigJob>
 }
+
 export const ApplyConfigStep = (props: ApplyConfigStepProps) => {
   const { registration, applyConfig } = props
   const { status, latestJob, applyErrorMessage, jobErrorMessage, isApplying, isTrackingSubmittedJob } = applyConfig
 
+  const latestJobFailed = latestJob && status === 'failed'
+
   if (status === 'succeeded') {
-    return (
-      <div className={styles.panel}>
-        <Banner variant="success">
-          <Banner.Title>Radix config applied successfully</Banner.Title>
-          <Banner.Message>Your application setup is complete.</Banner.Message>
-        </Banner>
-        <Button as={Link} to={routeWithParams(routes.app, { appName: registration.name })}>
-          Go to application
-        </Button>
-      </div>
-    )
+    return <ApplyConfigSuccess registration={registration} />
   }
 
   return (
@@ -63,7 +58,7 @@ export const ApplyConfigStep = (props: ApplyConfigStepProps) => {
         </Banner>
       )}
 
-      {latestJob && status === 'failed' && (
+      {latestJobFailed && (
         <>
           <Banner variant="danger">
             <Banner.Title>Your Radix config could not be applied</Banner.Title>
@@ -71,8 +66,11 @@ export const ApplyConfigStep = (props: ApplyConfigStepProps) => {
               Check the execution log below for error details. Fix the issue, then apply the config again.
             </Banner.Message>
           </Banner>
-          <div>
-            <Typography>Common issues</Typography>
+
+          <div className={styles.commonIssues}>
+            <Typography variant="body_short_bold" className={styles.title}>
+              Common issues
+            </Typography>
             <ul>
               <li>
                 <Typography variant="body_short_bold">Deploy key is missing or has no repository access</Typography>
@@ -88,6 +86,8 @@ export const ApplyConfigStep = (props: ApplyConfigStepProps) => {
               </li>
             </ul>
           </div>
+
+          <ApplyConfigLog appName={registration.name} jobName={latestJob.name} />
         </>
       )}
 

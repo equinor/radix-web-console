@@ -4,7 +4,7 @@ import { useApplicationRegistration } from '../../hooks/useApplicationRegistrati
 import { useApplyConfigJob } from '../../hooks/useApplyConfigJob'
 import { AddDeployKeyStep } from '../AddDeployKeyStep'
 import { AddWebhookStep } from '../AddWebhookStep'
-import { ApplyConfigStep } from '../ApplyConfigStep'
+import { ApplyConfigStep } from '../apply-config-step/ApplyConfigStep'
 import { RegisterApplicationForm } from '../register-application-form/RegisterApplicationForm'
 import type { RegistrationFormValues } from '../register-application-form/RegisterApplicationForm.types'
 import { Wizard, type WizardStep } from '../wizard/Wizard'
@@ -36,6 +36,7 @@ export const CreateApplicationWizard = (props: CreateApplicationWizardProps) => 
     discardRegistrationChanges,
   } = useApplicationRegistration(initialRegistration, props.isRegistered)
   const applyConfig = useApplyConfigJob(savedAppName, props.initialApplyJob)
+  const isApplySucceeded = applyConfig.status === 'succeeded'
 
   const { data: secrets } = useGetDeployKeyAndSecretQuery(
     { appName: savedAppName },
@@ -44,7 +45,7 @@ export const CreateApplicationWizard = (props: CreateApplicationWizardProps) => 
   const setupRegistration = savedRegistration ?? initialRegistration
   let registrationButtonText = 'Register app'
   if (isRegistered) {
-    registrationButtonText = hasUnsavedChanges ? 'Update app' : 'Continue'
+    registrationButtonText = hasUnsavedChanges ? 'Save changes' : 'Continue'
   }
 
   const wizardSteps: WizardStep[] = [
@@ -65,9 +66,7 @@ export const CreateApplicationWizard = (props: CreateApplicationWizardProps) => 
       ),
       nextButtonText: registrationButtonText,
       onNext: submitRegistration,
-      skip: hasUnsavedChanges
-        ? { buttonText: 'Skip without updating', onSkip: discardRegistrationChanges }
-        : undefined,
+      skip: hasUnsavedChanges ? { buttonText: 'Skip without saving', onSkip: discardRegistrationChanges } : undefined,
     },
     {
       title: 'Add Deploy Key',
@@ -82,8 +81,9 @@ export const CreateApplicationWizard = (props: CreateApplicationWizardProps) => 
       nextButtonText: 'Continue',
     },
     {
-      title: 'Apply your Radix Config',
+      title: isApplySucceeded ? 'Setup Complete' : 'Apply your Radix Config',
       titleShort: 'Apply Config',
+      isFailed: applyConfig.status === 'failed' || Boolean(applyConfig.applyErrorMessage),
       content: <ApplyConfigStep registration={setupRegistration} applyConfig={applyConfig} />,
     },
   ]
@@ -93,7 +93,7 @@ export const CreateApplicationWizard = (props: CreateApplicationWizardProps) => 
       steps={wizardSteps}
       initialStep={initialStep}
       maxNavigableStep={isRegistered && !hasUnsavedChanges ? undefined : 0}
-      lockedStep={applyConfig.isApplySucceeded ? APPLY_CONFIG_STEP_INDEX : undefined}
+      lockedStep={isApplySucceeded ? APPLY_CONFIG_STEP_INDEX : undefined}
     />
   )
 }

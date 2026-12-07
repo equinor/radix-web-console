@@ -1,15 +1,17 @@
 import { Icon, Typography } from '@equinor/eds-core-react'
-import { check } from '@equinor/eds-icons'
+import { check, close } from '@equinor/eds-icons'
 import clsx from 'clsx'
 
 import styles from './wizardProgressIndicator.module.css'
 
 interface WizardProgressIndicatorProps {
+  className?: string
   currentStep: number
   steps: {
     title: string
     titleShort?: string
     skipCheckMark?: boolean
+    isFailed?: boolean
   }[]
   onNavigate: (stepIndex: number) => void
   isNavigationDisabled?: boolean
@@ -20,16 +22,17 @@ export const WizardProgressIndicator = (props: WizardProgressIndicatorProps) => 
   const { currentStep, steps } = props
 
   const getStepState = (stepIndex: number) => {
+    if (steps[stepIndex].isFailed) return 'failed'
     if (stepIndex < currentStep && !steps[stepIndex].skipCheckMark) return 'done'
     if (stepIndex === currentStep) return 'current'
     return 'upcoming'
   }
 
   return (
-    <ol className={styles.steps} aria-label="Wizard progress">
+    <ol className={clsx(styles.steps, props.className)} aria-label="Wizard progress">
       {steps.map((step, stepIndex) => {
         const stepState = getStepState(stepIndex)
-        const isCurrent = stepState === 'current'
+        const isCurrent = stepIndex === currentStep
 
         return (
           <li
@@ -44,12 +47,14 @@ export const WizardProgressIndicator = (props: WizardProgressIndicatorProps) => 
             >
               <span className={styles.marker} aria-hidden="true">
                 {stepState === 'done' && <Icon data={check} size={16} />}
+                {stepState === 'failed' && <Icon data={close} size={16} />}
                 {stepState === 'current' && stepIndex + 1}
                 {stepState === 'upcoming' && stepIndex + 1}
               </span>
-              <Typography variant="body_short" as="span" className={styles.label}>
+              <Typography variant={isCurrent ? 'body_short_bold' : 'body_short'} as="span" className={styles.label}>
                 {step.titleShort ?? step.title}
               </Typography>
+              {step.isFailed && <span className={styles.visuallyHidden}> (failed)</span>}
             </button>
           </li>
         )

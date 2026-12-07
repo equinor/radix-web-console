@@ -4,8 +4,9 @@ import { ExternalLink } from '../../../../components/link/external-link'
 import { externalUrls } from '../../../../externalUrls'
 import { getFetchErrorMessage } from '../../../../store/utils/parse-errors'
 import { ConfigurationItemSelect } from './ConfigurationItemSelect'
-import { EntraObjectsSelect } from './EntraObjectsSelect'
+import { EntraObjectsSelect } from './entra-objects-select/EntraObjectsSelect'
 import type { RegistrationFormValues } from './RegisterApplicationForm.types'
+import styles from './registerApplicationForm.module.css'
 
 interface RegisterApplicationFormProps {
   registration: RegistrationFormValues
@@ -49,7 +50,7 @@ export const RegisterApplicationForm = (props: RegisterApplicationFormProps) => 
   )
 
   return (
-    <div>
+    <div className={styles.form}>
       <Banner>
         <div>
           <Typography>
@@ -66,7 +67,7 @@ export const RegisterApplicationForm = (props: RegisterApplicationFormProps) => 
         </div>
       </Banner>
 
-      <fieldset disabled={isSubmitting}>
+      <fieldset className={styles.fieldset} disabled={isSubmitting}>
         <TextField
           label="Name"
           // @ts-expect-error Textfield does actually allow JSX
