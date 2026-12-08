@@ -30,24 +30,21 @@ export function ApplicationLayout({ appName }: ApplicationLayoutProps) {
   )
 
   const isAppliedRadixConfig = application ? hasAppliedRadixConfig(application) : undefined
+  const setupIncompleteAdminView = application?.userIsAdmin && isAppliedRadixConfig === false
+  const setupIncompleteUserView = !application?.userIsAdmin && isAppliedRadixConfig === false
 
   return (
     <LayoutApp appName={appName}>
       <DocumentTitle title={appName} />
       <div className="o-layout-constrained">
-        <AsyncResource
-          asyncState={{
-            ...applicationState,
-            isLoading: applicationState.isLoading || (!isAppliedRadixConfig && applicationState.isFetching),
-          }}
-        >
+        <AsyncResource asyncState={applicationState}>
           {applicationState.isSuccess && !application?.userIsAdmin && (
             <Banner variant="warning">
               <Typography>You have read-only access to this application.</Typography>
             </Banner>
           )}
 
-          {isAppliedRadixConfig === false && (
+          {setupIncompleteAdminView && (
             <div className={clsx('grid grid--gap-medium', styles.applicationSetup)}>
               <Typography variant="h1">Finish setting up your application</Typography>
               <Typography>
@@ -67,6 +64,12 @@ export function ApplicationLayout({ appName }: ApplicationLayoutProps) {
                 <DeleteApplicationButton appName={appName} />
               </div>
             </div>
+          )}
+
+          {setupIncompleteUserView && (
+            <Typography>
+              This application has not been set up yet. Contact an application administrator to complete setup.
+            </Typography>
           )}
 
           {isAppliedRadixConfig && <Outlet />}

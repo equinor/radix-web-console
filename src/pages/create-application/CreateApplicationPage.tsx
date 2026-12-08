@@ -1,5 +1,8 @@
-import { useParams } from 'react-router'
+import { Button } from '@equinor/eds-core-react'
+import { Link, useParams } from 'react-router'
 import AsyncResource from '../../components/async-resource/async-resource'
+import { Banner } from '../../components/banner/Banner'
+import { routes } from '../../router/routes'
 import type { JobSummary } from '../../store/radix-api'
 import { useGetApplicationQuery } from '../../store/radix-api'
 import { dataSorter, sortCompareDate } from '../../utils/sort-utils'
@@ -26,7 +29,7 @@ const INITIAL_REGISTRATION: RegistrationFormValues = {
 export const CreateApplicationPage = () => {
   const { appName } = useParams<{ appName?: string }>()
 
-  const { data: application, ...applicationState } = useGetApplicationQuery(
+  const { currentData: application, ...applicationState } = useGetApplicationQuery(
     { appName: appName ?? '' },
     { skip: !appName }
   )
@@ -46,15 +49,34 @@ export const CreateApplicationPage = () => {
     <div className={styles.bg}>
       <div className={styles.centeredLayout}>
         <AsyncResource asyncState={applicationState}>
-          <CreateApplicationWizard
-            key={appName}
-            initialRegistration={initialRegistration}
-            initialStep={initialStep}
-            isRegistered={Boolean(appName)}
-            initialApplyJob={initialApplyConfigJob}
-          />
+          {!appName || application?.userIsAdmin ? (
+            <CreateApplicationWizard
+              key={appName}
+              initialRegistration={initialRegistration}
+              initialStep={initialStep}
+              isRegistered={Boolean(appName)}
+              initialApplyJob={initialApplyConfigJob}
+            />
+          ) : (
+            application && <ReadOnlyAccessBanner />
+          )}
         </AsyncResource>
       </div>
     </div>
   )
 }
+
+const ReadOnlyAccessBanner = () => (
+  <>
+    <Banner>
+      <Banner.Title>Read-only access</Banner.Title>
+      <Banner.Message>
+        You do not have the necessary permissions to complete the setup for this application. Contact an application
+        administrator to complete setup
+      </Banner.Message>
+    </Banner>
+    <Button as={Link} to={routes.apps} variant="ghost">
+      Return to all applications
+    </Button>
+  </>
+)

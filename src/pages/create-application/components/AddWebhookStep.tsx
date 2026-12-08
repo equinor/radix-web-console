@@ -8,14 +8,10 @@ interface AddWebhookStepProps {
 
 export const AddWebhookStep = ({ registration, secrets }: AddWebhookStepProps) => {
   return (
-    <div className={'create-app'}>
-      <div className="create-app-content">
-        <ConfigureGitHubWebhook
-          appName={registration.name}
-          repository={registration.repository}
-          sharedSecret={secrets?.sharedSecret}
-        />
-      </div>
-    </div>
+    <ConfigureGitHubWebhook
+      appName={registration.name}
+      repository={registration.repository}
+      sharedSecret={secrets?.sharedSecret}
+    />
   )
 }

@@ -6,11 +6,11 @@ const { getApplication, searchApplications } = vi.hoisted(() => ({
   searchApplications: vi.fn(),
 }))
 
-vi.mock('../../../../store/service-now-api', () => ({
+vi.mock('../../../store/service-now-api', () => ({
   useGetApplicationQuery: getApplication,
   serviceNowApi: { endpoints: { getApplications: { useLazyQuery: () => [searchApplications] } } },
 }))
-vi.mock('../../../../components/async-select-field/AsyncSelectField', () => ({
+vi.mock('../../async-select-field/AsyncSelectField', () => ({
   AsyncSelectField: (props: {
     loadOptions: (searchText: string, callback: () => void) => void
     value?: { name: string } | null

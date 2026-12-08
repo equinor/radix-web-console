@@ -2,8 +2,11 @@ import { debounce } from 'lodash-es'
 import { useMemo } from 'react'
 import { useLazySearchAdGroupsQuery, useLazySearchAdServicePrincipalsQuery } from '../../../store/ms-graph-api'
 import { warningToast } from '../../global-top-nav/styled-toaster'
-import { MAX_RESULTS, MIN_SEARCH_LENGTH, SEARCH_DEBOUNCE_MS } from './entraObjectsSelect.const'
 import type { LoadOptionsCallback } from './entraObjectsSelect.types'
+
+const SEARCH_DEBOUNCE_MS = 500
+const MIN_SEARCH_LENGTH = 3
+const MAX_RESULTS = 10
 
 export const useEntraObjectsSearch = () => {
   const [searchGroups, { isFetching: isSearchingGroups }] = useLazySearchAdGroupsQuery()

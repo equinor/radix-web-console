@@ -9,14 +9,12 @@ interface AddDeployKeyStepProps {
 
 export const AddDeployKeyStep = ({ registration, secrets }: AddDeployKeyStepProps) => {
   return (
-    <div>
-      <div className="create-app-content">
-        <Typography>
-          The application <strong>{registration.name}</strong> has been set up
-        </Typography>
-        <Typography>To integrate with GitHub you must add a deploy key and a webhook</Typography>
-        <ConfigureDeployKey deployKey={secrets} app={registration} />
-      </div>
-    </div>
+    <>
+      <Typography>
+        The application <strong>{registration.name}</strong> has been set up
+      </Typography>
+      <Typography>To integrate with GitHub you must add a deploy key and a webhook.</Typography>
+      <ConfigureDeployKey deployKey={secrets} app={registration} />
+    </>
   )
 }

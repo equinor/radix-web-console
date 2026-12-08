@@ -3,10 +3,11 @@ import { knownApplicationsKey } from '../../../hooks/use-local-storage'
 import type { RegistrationFormValues } from '../components/register-application-form/RegisterApplicationForm.types'
 import { useApplicationRegistration } from './useApplicationRegistration'
 
-const { createApp, modifyRegistration, refreshApps } = vi.hoisted(() => ({
+const { createApp, modifyRegistration, refreshApps, refreshCurrentApplication } = vi.hoisted(() => ({
   createApp: vi.fn(),
   modifyRegistration: vi.fn(),
   refreshApps: vi.fn(),
+  refreshCurrentApplication: vi.fn(),
 }))
 
 vi.mock('@azure/msal-react', () => ({
@@ -14,7 +15,12 @@ vi.mock('@azure/msal-react', () => ({
 }))
 
 vi.mock('../../../store/radix-api', () => ({
-  radixApi: { endpoints: { showApplications: { useLazyQuery: () => [refreshApps] } } },
+  radixApi: {
+    endpoints: {
+      showApplications: { useLazyQuery: () => [refreshApps] },
+      getApplication: { useLazyQuery: () => [refreshCurrentApplication] },
+    },
+  },
   useRegisterApplicationMutation: () => [createApp],
   useModifyRegistrationDetailsMutation: () => [modifyRegistration],
 }))
@@ -37,7 +43,9 @@ describe('useApplicationRegistration', () => {
     createApp.mockReset()
     modifyRegistration.mockReset()
     refreshApps.mockReset()
+    refreshCurrentApplication.mockReset()
     refreshApps.mockResolvedValue({})
+    refreshCurrentApplication.mockResolvedValue({})
   })
 
   afterEach(() => {

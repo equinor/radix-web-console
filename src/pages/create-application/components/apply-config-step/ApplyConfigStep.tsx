@@ -74,7 +74,8 @@ export const ApplyConfigStep = (props: ApplyConfigStepProps) => {
               <li>
                 <Typography variant="body_short_bold">Syntax errors in the Radix config file.</Typography>
                 <Typography variant="body_short">
-                  Check that radixconfig.yaml exists on main and contains a valid Radix configuration.{' '}
+                  Check that the Radix config file exists on the configured branch and contains a valid Radix
+                  configuration.{' '}
                 </Typography>
               </li>
             </ul>

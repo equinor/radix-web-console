@@ -36,7 +36,7 @@ export const WizardProgressIndicator = (props: WizardProgressIndicatorProps) => 
 
         return (
           <li
-            key={step.title}
+            key={stepIndex}
             className={clsx(styles.step, styles[stepState])}
             aria-current={isCurrent ? 'step' : undefined}
           >
