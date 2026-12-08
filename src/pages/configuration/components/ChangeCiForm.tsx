@@ -1,7 +1,7 @@
 import { Accordion, Button, CircularProgress, Typography } from '@equinor/eds-core-react'
 import { type FormEvent, useState } from 'react'
 import { Alert } from '../../../components/alert'
-import { AppConfigConfigurationItem } from '../../../components/app-config-ci'
+import { ConfigurationItemSelect } from '../../../components/common-selects/configuration-item-select/ConfigurationItemSelect'
 import { handlePromiseWithToast } from '../../../components/global-top-nav/styled-toaster'
 import { useModifyRegistrationDetailsMutation } from '../../../store/radix-api'
 import type { Application } from '../../../store/service-now-api'
@@ -49,9 +49,9 @@ export const ChangeConfigurationItemForm = ({ appName, configurationItem, refetc
                 </Alert>
               </div>
             )}
-            <AppConfigConfigurationItem
+            <ConfigurationItemSelect
               configurationItem={Number(configurationItem)}
-              configurationItemChangeCallback={setNewCI}
+              onChange={setNewCI}
               disabled={isLoading}
             />
             <div>

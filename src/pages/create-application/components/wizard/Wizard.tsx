@@ -1,4 +1,4 @@
-import { Button, Typography } from '@equinor/eds-core-react'
+import { Button, CircularProgress, Typography } from '@equinor/eds-core-react'
 import { useRef, useState } from 'react'
 import styles from './wizard.module.css'
 import { getScrollParent } from './wizard.utils'
@@ -113,6 +113,7 @@ export const Wizard = (props: WizardProps) => {
             )}
             <Button onClick={goToNextStep} disabled={currentNode.nextDisabled || isNextPending}>
               {currentNode.nextButtonText ?? 'Next'}
+              {isNextPending && <CircularProgress size={24} />}
             </Button>
           </div>
         )}

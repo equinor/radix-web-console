@@ -11,10 +11,16 @@ vi.mock('../../../../store/service-now-api', () => ({
   serviceNowApi: { endpoints: { getApplications: { useLazyQuery: () => [searchApplications] } } },
 }))
 vi.mock('../../../../components/async-select-field/AsyncSelectField', () => ({
-  AsyncSelectField: (props: { loadOptions: (searchText: string, callback: () => void) => void }) => (
-    <button type="button" onClick={() => props.loadOptions('example', () => {})}>
-      Search
-    </button>
+  AsyncSelectField: (props: {
+    loadOptions: (searchText: string, callback: () => void) => void
+    value?: { name: string } | null
+  }) => (
+    <>
+      <div data-testid="selected-item">{props.value?.name ?? 'No selection'}</div>
+      <button type="button" onClick={() => props.loadOptions('example', () => {})}>
+        Search
+      </button>
+    </>
   ),
 }))
 
@@ -36,6 +42,22 @@ describe('ConfigurationItemSelect lookup errors', () => {
     render(<ConfigurationItemSelect configurationItem={123} onChange={() => {}} />)
 
     expect(screen.getByRole('alert').textContent).toContain('Could not load the configuration item.')
+  })
+
+  it('updates the displayed item when the configuration item prop changes', () => {
+    getApplication.mockImplementation(({ appId }: { appId: number }) => ({
+      currentData: { appId, name: `Item ${appId}` },
+      isLoading: false,
+      isError: false,
+    }))
+
+    const { rerender } = render(<ConfigurationItemSelect configurationItem={123} onChange={() => {}} />)
+
+    expect(screen.getByTestId('selected-item').textContent).toBe('Item 123')
+
+    rerender(<ConfigurationItemSelect configurationItem={456} onChange={() => {}} />)
+
+    expect(screen.getByTestId('selected-item').textContent).toBe('Item 456')
   })
 
   it('shows an error when searching configuration items fails', async () => {

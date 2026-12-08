@@ -35,10 +35,16 @@ export function routeWithParams(
   params: Record<string, string | number | boolean>,
   search?: Record<string, string | number | boolean>
 ): string {
-  const url = route.replace(/:(\w+)/g, (_, k) => encodeURIComponent(params[k]))
+  const url = route
+    .replace(/\/:(\w+)\?/g, (_, key) => {
+      const value = params[key]
+      return value === undefined || value === '' ? '' : `/${encodeURIComponent(value)}`
+    })
+    .replace(/:(\w+)/g, (_, key) => encodeURIComponent(params[key]))
 
   if (search) {
-    return `${url}?${Object.keys(search)
+    const searchSeparator = url.includes('?') ? '&' : '?'
+    return `${url}${searchSeparator}${Object.keys(search)
       ?.map((k) => `${encodeURIComponent(k)}=${encodeURIComponent(search[k])}`)
       .join('&')}`
   }

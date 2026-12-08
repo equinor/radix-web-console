@@ -7,7 +7,6 @@ import { DefaultAppAlias } from '../../components/component/default-app-alias'
 import { DNSAliases } from '../../components/component/dns-aliases'
 import { EnvironmentCardList } from '../../components/environment-card-list/EnvironmentCardList'
 import { PipelineJobsTable } from '../../components/pipeline-jobs-table/PipelineJobsTable'
-import { hasAppliedRadixConfig } from '../../domain/radix-config/radixConfig.utils'
 import { pollingInterval } from '../../store/defaults'
 import { useGetApplicationQuery } from '../../store/radix-api'
 import { configVariables } from '../../utils/config'
@@ -30,10 +29,6 @@ const AppOverviewPage = (props: AppOverviewPageProps) => {
 
   const { appAlias, dnsAliases, dnsExternalAliases, jobs } = application ?? {}
 
-  const hasAppliedConfig = application ? hasAppliedRadixConfig(application) : undefined
-  // If no jobs exist, we haven't applied config yet. At this point, showing the pipeline jobs table would be premature.
-  const showPipelineJobs = (jobs?.length ?? 0) > 0
-
   return (
     <main className="grid grid--gap-medium">
       <AsyncResource asyncState={state}>
@@ -46,25 +41,23 @@ const AppOverviewPage = (props: AppOverviewPageProps) => {
           </Alert>
         )}
 
-        {hasAppliedConfig && (
-          <div className="grid grid--gap-medium grid--overview-columns">
-            <ApplicationCost appName={appName} />
-            <FutureApplicationCost appName={appName} />
-          </div>
-        )}
+        <div className="grid grid--gap-medium grid--overview-columns">
+          <ApplicationCost appName={appName} />
+          <FutureApplicationCost appName={appName} />
+        </div>
 
         {appAlias && <DefaultAppAlias appName={appName} appAlias={appAlias} />}
         {dnsAliases && <DNSAliases appName={appName} dnsAliases={dnsAliases} title={'DNS aliases'} />}
         {DNSAliases && <DNSAliases appName={appName} dnsAliases={dnsExternalAliases} title={'DNS external aliases'} />}
 
-        {application && hasAppliedConfig && (
+        {application && (
           <div className="grid grid--gap-small">
             <Typography variant="h4">Environments</Typography>
             <EnvironmentCardList application={application} />
           </div>
         )}
 
-        {showPipelineJobs && <PipelineJobsTable appName={appName} jobs={jobs} limit={LATEST_JOBS_LIMIT} />}
+        <PipelineJobsTable appName={appName} jobs={jobs} limit={LATEST_JOBS_LIMIT} />
       </AsyncResource>
     </main>
   )

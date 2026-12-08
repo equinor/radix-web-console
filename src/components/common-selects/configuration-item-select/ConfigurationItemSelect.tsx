@@ -1,9 +1,9 @@
 import { debounce } from 'lodash-es'
 import { useEffect, useMemo, useRef, useState } from 'react'
-import { AsyncSelectField } from '../../../../components/async-select-field/AsyncSelectField'
-import { Banner } from '../../../../components/banner/Banner'
-import { type Application, serviceNowApi, useGetApplicationQuery } from '../../../../store/service-now-api'
-import { getFetchErrorMessage } from '../../../../store/utils/parse-errors'
+import { type Application, serviceNowApi, useGetApplicationQuery } from '../../../store/service-now-api'
+import { getFetchErrorMessage } from '../../../store/utils/parse-errors'
+import { AsyncSelectField } from '../../async-select-field/AsyncSelectField'
+import { Banner } from '../../banner/Banner'
 import { ConfigurationItemDetails } from './ConfigurationItemDetails'
 
 const SEARCH_DEBOUNCE_MS = 300
@@ -21,7 +21,7 @@ interface ConfigurationItemSelectProps {
 export const ConfigurationItemSelect = (props: ConfigurationItemSelectProps) => {
   const { name, configurationItem, onChange, disabled } = props
 
-  const [selectedItem, setSelectedItem] = useState<Application | null | undefined>(undefined)
+  const [knownItems, setKnownItems] = useState<Record<number, Application>>({})
   const [searchError, setSearchError] = useState<{ cause: unknown }>()
   const searchRequestId = useRef(0)
 
@@ -29,7 +29,7 @@ export const ConfigurationItemSelect = (props: ConfigurationItemSelectProps) => 
 
   const hasConfigurationItem = Boolean(configurationItem)
   const {
-    data: currentItem,
+    currentData: currentItem,
     isLoading: isLoadingCurrentItem,
     isError: isCurrentItemError,
     error: currentItemError,
@@ -71,13 +71,13 @@ export const ConfigurationItemSelect = (props: ConfigurationItemSelectProps) => 
   }
 
   const onInputValueChange = (configurationItem: Application | null) => {
-    setSelectedItem(configurationItem)
+    if (configurationItem) {
+      setKnownItems((items) => ({ ...items, [configurationItem.appId]: configurationItem }))
+    }
     onChange(configurationItem)
   }
 
-  // Show the stored item until the user picks or clears (null) a value themselves
-  const hasUserChangedSelection = selectedItem !== undefined
-  const displayedItem = hasUserChangedSelection ? selectedItem : (currentItem ?? null)
+  const displayedItem = configurationItem === undefined ? null : (currentItem ?? knownItems[configurationItem] ?? null)
 
   return (
     <>
@@ -96,7 +96,7 @@ export const ConfigurationItemSelect = (props: ConfigurationItemSelectProps) => 
         isDisabled={disabled}
         isLoading={isLoadingCurrentItem}
       />
-      {isCurrentItemError && !hasUserChangedSelection && (
+      {isCurrentItemError && (
         <div role="alert">
           <Banner variant="danger">
             <Banner.Title>Could not load the configuration item.</Banner.Title>

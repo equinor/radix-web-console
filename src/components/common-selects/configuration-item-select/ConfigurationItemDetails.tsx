@@ -1,7 +1,7 @@
 import { Typography } from '@equinor/eds-core-react'
-import { ExternalLink } from '../../../../components/link/external-link'
-import type { Application } from '../../../../store/service-now-api'
-import { configVariables } from '../../../../utils/config'
+import type { Application } from '../../../store/service-now-api'
+import { configVariables } from '../../../utils/config'
+import { ExternalLink } from '../../link/external-link'
 
 interface ConfigurationItemDetailsProps {
   configurationItem: Application

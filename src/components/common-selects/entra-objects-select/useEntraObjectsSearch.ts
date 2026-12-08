@@ -1,7 +1,7 @@
 import { debounce } from 'lodash-es'
 import { useMemo } from 'react'
-import { warningToast } from '../../../../../components/global-top-nav/styled-toaster'
-import { useLazySearchAdGroupsQuery, useLazySearchAdServicePrincipalsQuery } from '../../../../../store/ms-graph-api'
+import { useLazySearchAdGroupsQuery, useLazySearchAdServicePrincipalsQuery } from '../../../store/ms-graph-api'
+import { warningToast } from '../../global-top-nav/styled-toaster'
 import { MAX_RESULTS, MIN_SEARCH_LENGTH, SEARCH_DEBOUNCE_MS } from './entraObjectsSelect.const'
 import type { LoadOptionsCallback } from './entraObjectsSelect.types'
 

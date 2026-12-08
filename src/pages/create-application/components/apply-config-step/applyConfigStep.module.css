@@ -7,6 +7,10 @@
     width: 37.5rem;
     margin-top: var(--eds_spacing_medium);
   }
+
+  .flexStart {
+    align-self: flex-start;
+  }
 }
 
 .header {

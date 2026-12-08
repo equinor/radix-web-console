@@ -3,7 +3,6 @@ import { difference } from 'lodash-es'
 import { type FormEvent, useState } from 'react'
 import { AppConfigAdGroups } from '../../../components/app-config-ad-groups'
 import { handlePromiseWithToast } from '../../../components/global-top-nav/styled-toaster'
-import type { AdGroupItem } from '../../../components/graph/adGroups'
 import { type ApplicationRegistration, useModifyRegistrationDetailsMutation } from '../../../store/radix-api'
 
 const isEqual = (a: Array<unknown>, b: Array<unknown>) => a.length == b.length && difference(a, b).length === 0
@@ -49,14 +48,16 @@ export default function ChangeAdminForm({ registration, refetch }: Props) {
 
   const isUnchanged = adminUnchanged && readerUnchanged
 
-  const handleReaderAdGroupsChange = (value: Readonly<AdGroupItem[]>) => {
-    setReaderAdGroup(value.filter((x) => x.type === 'Group').map((v) => v.id))
-    setReaderAdUser(value.filter((x) => x.type !== 'Group').map((x) => x.id))
+  const handleReaderAdGroupsChange = (selection: { adGroups: string[]; adUsers: string[] }) => {
+    setReaderAdGroup(selection.adGroups)
+    setReaderAdUser(selection.adUsers)
   }
-  const handleAdGroupsChange = (value: Readonly<AdGroupItem[]>) => {
-    setAdminAdGroup(value.filter((x) => x.type === 'Group').map((v) => v.id))
-    setAdminAdUser(value.filter((x) => x.type !== 'Group').map((x) => x.id))
+
+  const handleAdGroupsChange = (selection: { adGroups: string[]; adUsers: string[] }) => {
+    setAdminAdGroup(selection.adGroups)
+    setAdminAdUser(selection.adUsers)
   }
+
   return (
     <Accordion className="accordion" chevronPosition="right">
       <Accordion.Item style={{ overflow: 'visible' }} isExpanded={true}>

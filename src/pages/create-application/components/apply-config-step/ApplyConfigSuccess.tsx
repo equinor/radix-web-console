@@ -19,7 +19,7 @@ export const ApplyConfigSuccess = ({ registration }: { registration: { name: str
         </Typography>
         <Typography>Go to your application page to start building and deploying.</Typography>
       </div>
-      <Button as={Link} to={routeWithParams(routes.app, { appName: registration.name })}>
+      <Button className={styles.flexStart} as={Link} to={routeWithParams(routes.app, { appName: registration.name })}>
         Go to application page
         <Icon data={arrow_forward} />
       </Button>

@@ -34,6 +34,8 @@ export const useApplicationRegistration = (
   const [, setKnownApplicationNames] = useMsalAccountLocalStorage<string[]>(knownApplicationsKey, [])
   const [refreshApplications] = radixApi.endpoints.showApplications.useLazyQuery({})
 
+  const [refreshCurrentApplication] = radixApi.endpoints.getApplication.useLazyQuery({})
+
   const [registerApplication] = useRegisterApplicationMutation()
   const [modifyRegistrationDetails] = useModifyRegistrationDetailsMutation()
 
@@ -74,6 +76,7 @@ export const useApplicationRegistration = (
 
     if (registrationWarnings.length === 0) {
       await refreshApplications({})
+      await refreshCurrentApplication({ appName: response.applicationRegistration?.name ?? registration.name })
       addApplicationNameToKnownApplications(response.applicationRegistration?.name ?? registration.name)
     }
 

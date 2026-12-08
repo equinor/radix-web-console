@@ -1,7 +1,8 @@
-import { type JobSummary, useGetDeployKeyAndSecretQuery } from '../../../../store/radix-api'
+import type { JobSummary } from '../../../../store/radix-api'
 import { APPLY_CONFIG_STEP_INDEX } from '../../createApplicationPage.const'
 import { useApplicationRegistration } from '../../hooks/useApplicationRegistration'
 import { useApplyConfigJob } from '../../hooks/useApplyConfigJob'
+import { useDeployKeyAndSecret } from '../../hooks/useDeployKeyAndSecret'
 import { AddDeployKeyStep } from '../AddDeployKeyStep'
 import { AddWebhookStep } from '../AddWebhookStep'
 import { ApplyConfigStep } from '../apply-config-step/ApplyConfigStep'
@@ -35,13 +36,12 @@ export const CreateApplicationWizard = (props: CreateApplicationWizardProps) => 
     submitRegistration,
     discardRegistrationChanges,
   } = useApplicationRegistration(initialRegistration, props.isRegistered)
+
   const applyConfig = useApplyConfigJob(savedAppName, props.initialApplyJob)
   const isApplySucceeded = applyConfig.status === 'succeeded'
 
-  const { data: secrets } = useGetDeployKeyAndSecretQuery(
-    { appName: savedAppName },
-    { skip: !isRegistered, refetchOnMountOrArgChange: true }
-  )
+  const { currentData: deployKeyAndSecrets } = useDeployKeyAndSecret(savedAppName, isRegistered)
+
   const setupRegistration = savedRegistration ?? initialRegistration
   let registrationButtonText = 'Register app'
   if (isRegistered) {
@@ -55,12 +55,12 @@ export const CreateApplicationWizard = (props: CreateApplicationWizardProps) => 
       content: (
         <RegisterApplicationForm
           registration={draftRegistration}
-          onChange={setDraftRegistration}
           hasRegisteredApp={isRegistered}
           isSubmitting={isSubmitting}
           error={registrationError}
           warnings={warnings}
           acknowledgeWarnings={acknowledgeWarnings}
+          onChange={setDraftRegistration}
           onAcknowledgeWarningsChange={setAcknowledgeWarnings}
         />
       ),
@@ -72,12 +72,12 @@ export const CreateApplicationWizard = (props: CreateApplicationWizardProps) => 
       title: 'Add Deploy Key',
       skipCheckMark: true,
       nextButtonText: "I've added the deploy key",
-      content: <AddDeployKeyStep registration={setupRegistration} secrets={secrets} />,
+      content: <AddDeployKeyStep registration={setupRegistration} secrets={deployKeyAndSecrets} />,
     },
     {
       title: '(Optional) Add Webhook',
       skipCheckMark: true,
-      content: <AddWebhookStep registration={setupRegistration} secrets={secrets} />,
+      content: <AddWebhookStep registration={setupRegistration} secrets={deployKeyAndSecrets} />,
       nextButtonText: 'Continue',
     },
     {

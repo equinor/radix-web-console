@@ -1,5 +1,4 @@
 import { useEffect, useState } from 'react'
-import { pollingInterval } from '../../../store/defaults'
 import {
   type JobSummary,
   useGetApplicationJobQuery,
@@ -8,9 +7,10 @@ import {
 import { getFetchErrorMessage } from '../../../store/utils/parse-errors'
 import { getApplyConfigJobStatus, isApplyConfigJobFinished } from './applyConfigJob.utils'
 
+export const WAITING_FOR_FINISH = 5_000 as const
+
 export const useApplyConfigJob = (appName: string, initialApplyJob?: JobSummary) => {
-  const [initialJob] = useState(initialApplyJob)
-  const [submittedJob, setSubmittedJob] = useState<JobSummary>()
+  const [trackedJob, setTrackedJob] = useState(initialApplyJob)
   const [applyError, setApplyError] = useState<{ cause: unknown }>()
   const [triggerApplyConfig, { isLoading: isApplying }] = useTriggerPipelineApplyConfigMutation()
 
@@ -19,20 +19,20 @@ export const useApplyConfigJob = (appName: string, initialApplyJob?: JobSummary)
     isError: isJobError,
     error: jobError,
   } = useGetApplicationJobQuery(
-    { appName, jobName: submittedJob?.name ?? '' },
+    { appName, jobName: trackedJob?.name ?? '' },
     {
-      skip: !submittedJob?.name || isApplyConfigJobFinished(submittedJob.status),
-      pollingInterval,
+      skip: !trackedJob?.name || isApplyConfigJobFinished(trackedJob.status),
+      pollingInterval: WAITING_FOR_FINISH,
     }
   )
-  const latestJob = submittedJob ? { ...submittedJob, status: polledJob?.status ?? submittedJob.status } : initialJob
+  const latestJob = trackedJob ? { ...trackedJob, status: polledJob?.status ?? trackedJob.status } : undefined
   const status = getApplyConfigJobStatus(latestJob)
 
   useEffect(() => {
-    if (submittedJob && !isApplyConfigJobFinished(submittedJob.status) && isApplyConfigJobFinished(polledJob?.status)) {
-      setSubmittedJob({ ...submittedJob, status: polledJob?.status })
+    if (trackedJob && !isApplyConfigJobFinished(trackedJob.status) && isApplyConfigJobFinished(polledJob?.status)) {
+      setTrackedJob({ ...trackedJob, status: polledJob?.status })
     }
-  }, [submittedJob, polledJob?.status])
+  }, [trackedJob, polledJob?.status])
 
   const applyConfig = async () => {
     setApplyError(undefined)
@@ -43,7 +43,7 @@ export const useApplyConfigJob = (appName: string, initialApplyJob?: JobSummary)
       }).unwrap()
 
       if (!newJob.name) throw new Error('The pipeline job response did not include a name.')
-      setSubmittedJob(newJob)
+      setTrackedJob(newJob)
     } catch (error) {
       setApplyError({ cause: error })
     }
@@ -53,7 +53,6 @@ export const useApplyConfigJob = (appName: string, initialApplyJob?: JobSummary)
     status,
     latestJob,
     isApplying,
-    isTrackingSubmittedJob: Boolean(submittedJob),
     applyConfig,
     applyErrorMessage: applyError ? (getFetchErrorMessage(applyError.cause) ?? 'Unknown error') : undefined,
     jobErrorMessage: isJobError ? (getFetchErrorMessage(jobError) ?? 'Unknown error') : undefined,

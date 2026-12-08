@@ -1,9 +1,9 @@
 import { useState } from 'react'
-import { AsyncSelectField } from '../../../../../components/async-select-field/AsyncSelectField'
-import { Banner } from '../../../../../components/banner/Banner'
-import { UnknownADGroupsAlert } from '../../../../../components/component/unknown-ad-groups-alert'
-import { useGetAdGroupsQuery, useGetAdServicePrincipalQuery } from '../../../../../store/ms-graph-api'
-import { getFetchErrorMessage } from '../../../../../store/utils/parse-errors'
+import { useGetAdGroupsQuery, useGetAdServicePrincipalQuery } from '../../../store/ms-graph-api'
+import { getFetchErrorMessage } from '../../../store/utils/parse-errors'
+import { AsyncSelectField } from '../../async-select-field/AsyncSelectField'
+import { Banner } from '../../banner/Banner'
+import { UnknownADGroupsAlert } from '../../component/unknown-ad-groups-alert'
 import { EntraObjectOptionLabel } from './EntraObjectOptionLabel'
 import type { EntraObjectGroup, EntraObjectOption, EntraObjectsSelection } from './entraObjectsSelect.types'
 import { toEntraObjectOptions, toEntraObjectsSelection } from './entraObjectsSelect.utils'
@@ -12,6 +12,7 @@ import { useEntraObjectsSearch } from './useEntraObjectsSearch'
 interface EntraObjectsSelectProps {
   readonly name?: string
   readonly label: string
+  readonly helperText?: string
   /** Entra group ids */
   readonly adGroups: string[]
   /** Entra service principal ids */
@@ -21,9 +22,9 @@ interface EntraObjectsSelectProps {
 }
 
 export const EntraObjectsSelect = (props: EntraObjectsSelectProps) => {
-  const { name, label, adGroups, adUsers, onChange, disabled } = props
+  const { name, label, helperText, adGroups, adUsers, onChange, disabled } = props
 
-  const [selectedOptions, setSelectedOptions] = useState<readonly EntraObjectOption[] | undefined>(undefined)
+  const [knownOptions, setKnownOptions] = useState<Record<string, EntraObjectOption>>({})
 
   const {
     currentData: resolvedGroups,
@@ -60,20 +61,27 @@ export const EntraObjectsSelect = (props: EntraObjectsSelectProps) => {
   const unknownSelection = toEntraObjectsSelection(unknownOptions)
 
   const onSelectionChange = (options: readonly EntraObjectOption[]) => {
-    setSelectedOptions(options)
+    setKnownOptions((currentOptions) => ({
+      ...currentOptions,
+      ...Object.fromEntries(options.map((option) => [option.id, option])),
+    }))
     onChange(toEntraObjectsSelection(options))
   }
 
-  // Show the stored objects until the user changes the selection themselves
-  const hasUserChangedSelection = selectedOptions !== undefined
-  const displayedOptions = hasUserChangedSelection ? selectedOptions : storedOptions
+  const displayedOptions = storedOptions.map((option) => {
+    const hasResolvedOption = !isResolvingStoredIds && !option.isUnknown
+    return hasResolvedOption ? option : (knownOptions[option.id] ?? option)
+  })
 
   return (
     <>
       <AsyncSelectField<EntraObjectOption, true, EntraObjectGroup>
         isMulti
         label={label}
-        helperText="Entra ID groups and service principals. User authentication is your application's responsibility; it is not related to these Entra objects."
+        helperText={
+          helperText ??
+          "Entra ID groups and service principals. User authentication is your application's responsibility; it is not related to these Entra objects."
+        }
         name={name}
         value={displayedOptions}
         onChange={onSelectionChange}

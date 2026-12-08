@@ -1,11 +1,8 @@
-import { Button, Icon, Typography } from '@equinor/eds-core-react'
+import { Button, CircularProgress, Icon, Typography } from '@equinor/eds-core-react'
 import { external_link } from '@equinor/eds-icons'
-import { Link } from 'react-router'
 import { Banner } from '../../../../components/banner/Banner'
 import { LoadingButton } from '../../../../components/button/loading-button'
 import { externalUrls } from '../../../../externalUrls'
-import { routes } from '../../../../router/routes'
-import { routeWithParams } from '../../../../utils/string'
 import type { useApplyConfigJob } from '../../hooks/useApplyConfigJob'
 import { RadixConfigSource } from '../radix-config-source/RadixConfigSource'
 import type { RegistrationFormValues } from '../register-application-form/RegisterApplicationForm.types'
@@ -20,7 +17,7 @@ interface ApplyConfigStepProps {
 
 export const ApplyConfigStep = (props: ApplyConfigStepProps) => {
   const { registration, applyConfig } = props
-  const { status, latestJob, applyErrorMessage, jobErrorMessage, isApplying, isTrackingSubmittedJob } = applyConfig
+  const { status, latestJob, applyErrorMessage, jobErrorMessage, isApplying } = applyConfig
 
   const latestJobFailed = latestJob && status === 'failed'
 
@@ -40,20 +37,16 @@ export const ApplyConfigStep = (props: ApplyConfigStepProps) => {
       <RadixConfigSource registration={registration} />
 
       <Typography className={styles.bodyText}>
-        Radix needs the deploy key in your repository to read the config. If you haven't added it yet, you'll find it on
-        the{' '}
-        <Typography as={Link} to={routeWithParams(routes.appConfig, { appName: registration.name })} link>
-          Configuration page
-        </Typography>
-        .
+        Radix needs the deploy key in your repository to read the config. If you haven't added it yet, you can find it
+        in the previous steps.
       </Typography>
 
       {latestJob && status === 'in-progress' && (
         <Banner>
           <Banner.Title>Applying your Radix config…</Banner.Title>
           <Banner.Message>
-            Apply config is running.
-            {!isTrackingSubmittedJob && ' Refresh the page to check its current status.'}
+            <CircularProgress size={24} style={{ marginRight: '8px' }} />
+            Radix is reading your configuration and setting up your environments. This may take a moment.{' '}
           </Banner.Message>
         </Banner>
       )}
