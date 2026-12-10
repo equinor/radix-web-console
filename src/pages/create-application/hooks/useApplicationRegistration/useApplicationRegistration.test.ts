@@ -14,7 +14,7 @@ vi.mock('@azure/msal-react', () => ({
   useAccount: () => ({ homeAccountId: 'test-account' }),
 }))
 
-vi.mock('../../../store/radix-api', () => ({
+vi.mock('../../../../store/radix-api', () => ({
   radixApi: {
     endpoints: {
       showApplications: { useLazyQuery: () => [refreshApps] },

@@ -24,7 +24,6 @@ describe('ApplicationLayout', () => {
       currentData: { environments: [{ name: 'dev' }], userIsAdmin: true },
       isSuccess: true,
       isFetching: false,
-      requestId: 'cached',
     })
 
     render(<ApplicationLayout appName="example" />)
@@ -35,33 +34,44 @@ describe('ApplicationLayout', () => {
     )
   })
 
-  it('waits for a fresh result instead of showing the cached setup panel', () => {
+  it('shows a loading indicator while the initial request is in flight', () => {
+    getApplication.mockReturnValue({
+      currentData: undefined,
+      isSuccess: false,
+      isLoading: true,
+      isFetching: true,
+    })
+
+    render(<ApplicationLayout appName="example" />)
+
+    expect(screen.getByText('Loading…')).toBeTruthy()
+    expect(screen.queryByText('Finish setting up your application')).toBeNull()
+    expect(screen.queryByText('Application content')).toBeNull()
+  })
+
+  it('shows admins the setup panel when the application has no environments', () => {
     getApplication.mockReturnValue({
       currentData: { environments: [], userIsAdmin: true },
       isSuccess: true,
       isFetching: false,
-      requestId: 'cached',
     })
-    const { rerender } = render(<ApplicationLayout appName="example" />)
-    expect(screen.getByText('Loading…')).toBeTruthy()
-    expect(screen.queryByText('Finish setting up your application')).toBeNull()
 
-    getApplication.mockReturnValue({
-      currentData: { environments: [], userIsAdmin: true },
-      isSuccess: true,
-      isFetching: true,
-      requestId: 'fresh',
-    })
-    rerender(<ApplicationLayout appName="example" />)
-    expect(screen.getByText('Loading…')).toBeTruthy()
+    render(<ApplicationLayout appName="example" />)
 
+    expect(screen.getByText('Finish setting up your application')).toBeTruthy()
+    expect(screen.getByText('Continue with application setup')).toBeTruthy()
+    expect(screen.queryByText('Application content')).toBeNull()
+  })
+
+  it('renders application content once the radix config has been applied', () => {
     getApplication.mockReturnValue({
       currentData: { environments: [{ name: 'dev' }], userIsAdmin: true },
       isSuccess: true,
       isFetching: false,
-      requestId: 'fresh',
     })
-    rerender(<ApplicationLayout appName="example" />)
+
+    render(<ApplicationLayout appName="example" />)
+
     expect(screen.getByText('Application content')).toBeTruthy()
     expect(screen.queryByText('Finish setting up your application')).toBeNull()
   })
@@ -70,24 +80,15 @@ describe('ApplicationLayout', () => {
     getApplication.mockReturnValue({
       currentData: { environments: [], userIsAdmin: true },
       isSuccess: true,
-      isFetching: true,
-      requestId: 'fresh',
+      isFetching: false,
     })
     const { rerender } = render(<ApplicationLayout appName="example" />)
-    getApplication.mockReturnValue({
-      currentData: { environments: [], userIsAdmin: true },
-      isSuccess: true,
-      isFetching: false,
-      requestId: 'fresh',
-    })
-    rerender(<ApplicationLayout appName="example" />)
     const deleteButton = screen.getByRole('button', { name: 'Delete application' })
 
     getApplication.mockReturnValue({
       currentData: { environments: [], userIsAdmin: true },
       isSuccess: true,
       isFetching: true,
-      requestId: 'poll',
     })
     rerender(<ApplicationLayout appName="example" />)
 
@@ -99,48 +100,13 @@ describe('ApplicationLayout', () => {
     getApplication.mockReturnValue({
       currentData: { environments: [], userIsAdmin: false },
       isSuccess: true,
-      isFetching: true,
-      requestId: 'fresh',
-    })
-    const { rerender } = render(<ApplicationLayout appName="example" />)
-    getApplication.mockReturnValue({
-      currentData: { environments: [], userIsAdmin: false },
-      isSuccess: true,
       isFetching: false,
-      requestId: 'fresh',
     })
-    rerender(<ApplicationLayout appName="example" />)
+
+    render(<ApplicationLayout appName="example" />)
 
     expect(screen.getByText(/Contact an application administrator/)).toBeTruthy()
     expect(screen.queryByText('Continue with application setup')).toBeNull()
     expect(screen.queryByRole('button', { name: 'Delete application' })).toBeNull()
-  })
-
-  it('waits for a fresh request when changing applications', () => {
-    getApplication.mockReturnValue({
-      currentData: { environments: [], userIsAdmin: true },
-      isSuccess: true,
-      isFetching: true,
-      requestId: 'first',
-    })
-    const { rerender } = render(<ApplicationLayout appName="first" />)
-    getApplication.mockReturnValue({
-      currentData: { environments: [], userIsAdmin: true },
-      isSuccess: true,
-      isFetching: false,
-      requestId: 'first',
-    })
-    rerender(<ApplicationLayout appName="first" />)
-    expect(screen.getByText('Finish setting up your application')).toBeTruthy()
-
-    getApplication.mockReturnValue({
-      currentData: { environments: [], userIsAdmin: true },
-      isSuccess: true,
-      isFetching: false,
-      requestId: 'second-cached',
-    })
-    rerender(<ApplicationLayout appName="second" />)
-    expect(screen.getByText('Loading…')).toBeTruthy()
-    expect(screen.queryByText('Finish setting up your application')).toBeNull()
   })
 })

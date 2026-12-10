@@ -2,7 +2,7 @@ import { render, screen } from '@testing-library/react'
 import type { RegistrationFormValues } from '../register-application-form/RegisterApplicationForm.types'
 import { CreateApplicationWizard } from './CreateApplicationWizard'
 
-vi.mock('../../hooks/useApplicationRegistration', () => ({
+vi.mock('../../hooks/useApplicationRegistration/useApplicationRegistration', () => ({
   useApplicationRegistration: (existingRegistration?: RegistrationFormValues) => ({
     draftRegistration: existingRegistration ?? {},
     setupRegistration: existingRegistration ?? { name: '' },
