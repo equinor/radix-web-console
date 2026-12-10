@@ -11,13 +11,14 @@ type AsyncSelectFieldProps<Option, IsMulti extends boolean, Group extends GroupB
   AsyncProps<Option, IsMulti, Group>,
   'inputId' | 'aria-labelledby' | 'aria-describedby'
 > & {
-  label: string
-  helperText?: string
+  readonly label: string
+  readonly helperText?: string
 }
 
 /**
  * react-select/async wrapped with an EDS-styled label and helper text.
- * For single-value selects, pass `renderInfoPopoverContent` to show an info button
+ *
+ * For single-value selects, it supports passing `renderInfoPopoverContent` to show an info button
  * whose popover displays details for the selected option.
  */
 export const AsyncSelectField = <

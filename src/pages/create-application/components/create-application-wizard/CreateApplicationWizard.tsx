@@ -1,31 +1,37 @@
+import { ConfigureGitHubWebhook } from '../../../../components/configure-application-github/configure-git-hub-webhook'
 import type { JobSummary } from '../../../../store/radix-api'
-import { APPLY_CONFIG_STEP_INDEX } from '../../createApplicationPage.const'
-import { useApplicationRegistration } from '../../hooks/useApplicationRegistration'
+import { useApplicationRegistration } from '../../hooks/useApplicationRegistration/useApplicationRegistration'
 import { useApplyConfigJob } from '../../hooks/useApplyConfigJob'
 import { useDeployKeyAndSecret } from '../../hooks/useDeployKeyAndSecret'
 import { AddDeployKeyStep } from '../AddDeployKeyStep'
-import { AddWebhookStep } from '../AddWebhookStep'
 import { ApplyConfigStep } from '../apply-config-step/ApplyConfigStep'
 import { RegisterApplicationForm } from '../register-application-form/RegisterApplicationForm'
 import type { RegistrationFormValues } from '../register-application-form/RegisterApplicationForm.types'
-import { Wizard, type WizardStep } from '../wizard/Wizard'
+import { Wizard } from '../wizard/Wizard'
+import type { WizardStep } from '../wizard/wizard.types'
+
+export const APPLY_CONFIG_STEP_INDEX = 3
 
 interface CreateApplicationWizardProps {
-  initialRegistration: RegistrationFormValues
-  initialStep: number
-  /** Whether the app already exists in Radix when the wizard opens */
-  isRegistered: boolean
-  initialApplyJob?: JobSummary
+  /**
+   * The existing registration for the application, if the wizard
+   * was mounted with an existing application.
+   */
+  readonly existingRegistration?: RegistrationFormValues
+  /**
+   * The existing apply config job for the application, if the wizard
+   * was mounted with an existing application with a previous run of the apply config pipeline.
+   */
+  readonly existingApplyConfigJob?: JobSummary
 }
 
 export const CreateApplicationWizard = (props: CreateApplicationWizardProps) => {
-  const { initialRegistration, initialStep } = props
+  const { existingRegistration, existingApplyConfigJob } = props
 
   const {
     draftRegistration,
     setDraftRegistration,
-    savedRegistration,
-    savedAppName,
+    setupRegistration,
     isRegistered,
     hasUnsavedChanges,
     isSubmitting,
@@ -35,14 +41,13 @@ export const CreateApplicationWizard = (props: CreateApplicationWizardProps) => 
     setAcknowledgeWarnings,
     submitRegistration,
     discardRegistrationChanges,
-  } = useApplicationRegistration(initialRegistration, props.isRegistered)
+  } = useApplicationRegistration(existingRegistration)
 
-  const applyConfig = useApplyConfigJob(savedAppName, props.initialApplyJob)
+  const applyConfig = useApplyConfigJob(setupRegistration.name, existingApplyConfigJob)
   const isApplySucceeded = applyConfig.status === 'succeeded'
 
-  const { currentData: deployKeyAndSecrets } = useDeployKeyAndSecret(savedAppName, isRegistered)
+  const { currentData: deployKeyAndSecrets } = useDeployKeyAndSecret(setupRegistration.name, isRegistered)
 
-  const setupRegistration = savedRegistration ?? initialRegistration
   let registrationButtonText = 'Register app'
   if (isRegistered) {
     registrationButtonText = hasUnsavedChanges ? 'Save changes' : 'Continue'
@@ -77,7 +82,13 @@ export const CreateApplicationWizard = (props: CreateApplicationWizardProps) => 
     {
       title: '(Optional) Add Webhook',
       skipCheckMark: true,
-      content: <AddWebhookStep registration={setupRegistration} secrets={deployKeyAndSecrets} />,
+      content: (
+        <ConfigureGitHubWebhook
+          appName={setupRegistration.name}
+          repository={setupRegistration.repository}
+          sharedSecret={deployKeyAndSecrets?.sharedSecret}
+        />
+      ),
       nextButtonText: 'Continue',
     },
     {
@@ -91,7 +102,7 @@ export const CreateApplicationWizard = (props: CreateApplicationWizardProps) => 
   return (
     <Wizard
       steps={wizardSteps}
-      initialStep={initialStep}
+      initialStep={existingRegistration ? APPLY_CONFIG_STEP_INDEX : 0}
       maxNavigableStep={isRegistered && !hasUnsavedChanges ? undefined : 0}
       lockedStep={isApplySucceeded ? APPLY_CONFIG_STEP_INDEX : undefined}
     />

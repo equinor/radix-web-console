@@ -8,11 +8,8 @@ import { useGetDeploymentsQuery } from '../../store/radix-api'
 import { withRouteParams } from '../../utils/router'
 import { routeWithParams } from '../../utils/string'
 
-interface DeploymentPageProps {
-  readonly appName: string
-}
-
-function DeploymentsPage({ appName }: DeploymentPageProps) {
+type Props = { appName: string }
+function DeploymentsPage({ appName }: Props) {
   const { data: deployments, ...state } = useGetDeploymentsQuery({ appName }, { skip: !appName, pollingInterval })
 
   return (
@@ -21,7 +18,6 @@ function DeploymentsPage({ appName }: DeploymentPageProps) {
       <Breadcrumb
         links={[{ label: appName, to: routeWithParams(routes.app, { appName }) }, { label: 'Deployments' }]}
       />
-
       <AsyncResource asyncState={state}>
         <DeploymentListContainer appName={appName} deployments={deployments} />
       </AsyncResource>

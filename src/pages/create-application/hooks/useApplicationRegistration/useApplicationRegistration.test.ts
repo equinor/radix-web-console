@@ -1,6 +1,6 @@
 import { act, renderHook } from '@testing-library/react'
-import { knownApplicationsKey } from '../../../hooks/use-local-storage'
-import type { RegistrationFormValues } from '../components/register-application-form/RegisterApplicationForm.types'
+import { knownApplicationsKey } from '../../../../hooks/use-local-storage'
+import type { RegistrationFormValues } from '../../components/register-application-form/RegisterApplicationForm.types'
 import { useApplicationRegistration } from './useApplicationRegistration'
 
 const { createApp, modifyRegistration, refreshApps, refreshCurrentApplication } = vi.hoisted(() => ({
@@ -35,6 +35,12 @@ const createRegistration = (): RegistrationFormValues => ({
   adUsers: [],
 })
 
+const renderNewRegistration = (registration = createRegistration()) => {
+  const hook = renderHook(() => useApplicationRegistration())
+  act(() => hook.result.current.setDraftRegistration(registration))
+  return hook
+}
+
 describe('useApplicationRegistration', () => {
   const accountStorageKey = `${knownApplicationsKey}.test-account`
 
@@ -52,9 +58,26 @@ describe('useApplicationRegistration', () => {
     localStorage.removeItem(accountStorageKey)
   })
 
+  it('uses the default registration for setup until the draft is saved', () => {
+    const registration = createRegistration()
+    const { result } = renderNewRegistration(registration)
+
+    expect(result.current.setupRegistration.name).toBe('')
+    expect(result.current.setupRegistration.configBranch).toBe('main')
+    expect(result.current.isRegistered).toBe(false)
+  })
+
+  it('uses an existing registration when resuming setup', () => {
+    const registration = createRegistration()
+    const { result } = renderHook(() => useApplicationRegistration(registration))
+
+    expect(result.current.setupRegistration).toEqual(registration)
+    expect(result.current.isRegistered).toBe(true)
+  })
+
   it('adds a successfully registered app to the sorted account application list', async () => {
     createApp.mockReturnValue({ unwrap: () => Promise.resolve({}) })
-    const { result } = renderHook(() => useApplicationRegistration(createRegistration(), false))
+    const { result } = renderNewRegistration()
 
     await act(async () => {
       await result.current.submitRegistration()
@@ -65,7 +88,7 @@ describe('useApplicationRegistration', () => {
 
   it('does not add an app when registration returns warnings', async () => {
     createApp.mockReturnValue({ unwrap: () => Promise.resolve({ warnings: ['Check administrator access'] }) })
-    const { result } = renderHook(() => useApplicationRegistration(createRegistration(), false))
+    const { result } = renderNewRegistration()
 
     await act(async () => {
       await result.current.submitRegistration()
@@ -77,7 +100,7 @@ describe('useApplicationRegistration', () => {
   it('does not duplicate an app already in the account application list', async () => {
     localStorage.setItem(accountStorageKey, JSON.stringify(['alpha', 'example', 'zeta']))
     createApp.mockReturnValue({ unwrap: () => Promise.resolve({}) })
-    const { result } = renderHook(() => useApplicationRegistration(createRegistration(), false))
+    const { result } = renderNewRegistration()
 
     await act(async () => {
       await result.current.submitRegistration()
@@ -89,7 +112,7 @@ describe('useApplicationRegistration', () => {
   it('sends a sanitized name when creating an application', async () => {
     createApp.mockReturnValue({ unwrap: () => Promise.resolve({}) })
     const registration = { ...createRegistration(), name: 'My App.Test' }
-    const { result } = renderHook(() => useApplicationRegistration(registration, false))
+    const { result } = renderNewRegistration(registration)
 
     await act(async () => {
       await result.current.submitRegistration()
@@ -107,19 +130,19 @@ describe('useApplicationRegistration', () => {
   it('uses the sanitized name for the saved registration after creation', async () => {
     createApp.mockReturnValue({ unwrap: () => Promise.resolve({}) })
     const registration = { ...createRegistration(), name: 'My App.Test' }
-    const { result } = renderHook(() => useApplicationRegistration(registration, false))
+    const { result } = renderNewRegistration(registration)
 
     await act(async () => {
       await result.current.submitRegistration()
     })
 
-    expect(result.current.savedRegistration?.name).toBe('my-app-test')
+    expect(result.current.setupRegistration.name).toBe('my-app-test')
   })
 
   it('adds the sanitized name to the account application list after creation', async () => {
     createApp.mockReturnValue({ unwrap: () => Promise.resolve({}) })
     const registration = { ...createRegistration(), name: 'My App.Test' }
-    const { result } = renderHook(() => useApplicationRegistration(registration, false))
+    const { result } = renderNewRegistration(registration)
 
     await act(async () => {
       await result.current.submitRegistration()
@@ -135,13 +158,13 @@ describe('useApplicationRegistration', () => {
           applicationRegistration: { ...createRegistration(), repository: 'https://github.com/example/saved' },
         }),
     })
-    const { result } = renderHook(() => useApplicationRegistration(createRegistration(), false))
+    const { result } = renderNewRegistration()
 
     await act(async () => {
       await result.current.submitRegistration()
     })
 
-    expect(result.current.savedRegistration?.repository).toBe('https://github.com/example/saved')
+    expect(result.current.setupRegistration.repository).toBe('https://github.com/example/saved')
   })
 
   it('uses registration values returned by the backend after an update', async () => {
@@ -151,15 +174,17 @@ describe('useApplicationRegistration', () => {
           applicationRegistration: { ...createRegistration(), repository: 'https://github.com/example/saved' },
         }),
     })
-    const { result } = renderHook(() => useApplicationRegistration(createRegistration(), true))
+    const { result } = renderHook(() => useApplicationRegistration(createRegistration()))
     act(() => {
       result.current.setDraftRegistration({ ...createRegistration(), repository: 'https://github.com/example/draft' })
     })
+
+    expect(result.current.setupRegistration.repository).toBe('')
 
     await act(async () => {
       await result.current.submitRegistration()
     })
 
-    expect(result.current.savedRegistration?.repository).toBe('https://github.com/example/saved')
+    expect(result.current.setupRegistration.repository).toBe('https://github.com/example/saved')
   })
 })

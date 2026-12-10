@@ -1,6 +1,7 @@
 import { Button, CircularProgress, NativeSelect, Typography } from '@equinor/eds-core-react'
 import { type FormEvent, useId, useState } from 'react'
 import { useSearchParams } from 'react-router'
+
 import { pollingInterval } from '../../store/defaults'
 import {
   type DeploymentSummary,
@@ -11,9 +12,8 @@ import { getFetchErrorMessage } from '../../store/utils/parse-errors'
 import { Alert } from '../alert'
 import { handlePromiseWithToast } from '../global-top-nav/styled-toaster'
 import { RelativeToNow } from '../time/relative-to-now'
-import type { FormProp } from './create-job-form.types'
+import type { FormProp } from './index'
 import { getDeploymentOptionLabel, groupDeploymentsByEnvironment } from './pipeline-form-promote.utils'
-import './style.css'
 
 // TODO #1422 - deployment.activeFrom could be undefined, resulting in text "Active from " without a date
 const DeploymentActiveStatus = (props: { deployment: DeploymentSummary }) => {
@@ -129,6 +129,7 @@ export const PipelineFormPromote = (props: FormProp) => {
             ))}
           </NativeSelect>
         </div>
+
         <div className="o-action-bar">
           {state.isLoading && (
             <div>

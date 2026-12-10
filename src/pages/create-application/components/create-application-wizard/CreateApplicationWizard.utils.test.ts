@@ -1,5 +1,5 @@
+import { getRegistrationChanges } from '../../hooks/useApplicationRegistration/useApplicationRegistration.utils'
 import type { RegistrationFormValues } from '../register-application-form/RegisterApplicationForm.types'
-import { getRegistrationChanges } from './CreateApplicationWizard.utils'
 
 const savedRegistration: RegistrationFormValues = {
   name: 'example',

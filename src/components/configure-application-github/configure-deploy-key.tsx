@@ -6,12 +6,12 @@ import './style.css'
 import type { ApplicationRegistration, DeployKeyAndSecret } from '../../store/radix-api'
 import { ExternalLink } from '../link/external-link'
 
-interface Props {
-  app: Pick<ApplicationRegistration, 'name' | 'repository'>
-  deployKey?: Pick<DeployKeyAndSecret, 'publicDeployKey'>
+interface ConfigureDeployKeyProps {
+  readonly app: Pick<ApplicationRegistration, 'name' | 'repository'>
+  readonly deployKey?: Pick<DeployKeyAndSecret, 'publicDeployKey'>
 }
 
-export const ConfigureDeployKey = ({ app, deployKey }: Props) => {
+export const ConfigureDeployKey = ({ app, deployKey }: ConfigureDeployKeyProps) => {
   return (
     <div className="grid grid--gap-medium">
       <Typography>This allows Radix to clone the repository.</Typography>

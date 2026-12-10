@@ -1,5 +1,5 @@
 .bg {
-  background-color: white;
+  background-color: var(--eds_ui_background__default);
 }
 
 .centeredLayout {

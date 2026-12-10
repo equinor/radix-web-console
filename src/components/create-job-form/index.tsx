@@ -1,62 +1,85 @@
 import { NativeSelect, Typography } from '@equinor/eds-core-react'
-import { useId } from 'react'
-import { useSearchParams } from 'react-router'
-import type { Application } from '../../store/radix-api'
-import { PIPELINE_FORMS, PIPELINE_SEARCH_PARAM } from './create-job-form.const'
-import { getSelectedPipelineName, isSupportedPipelineName } from './create-job-form.utils'
-import { useGetApplicationBranches } from './use-get-application-branches'
+import { type FunctionComponent, useId, useMemo } from 'react'
 
-export interface CreateJobFormProps {
-  readonly onSuccess: (jobName: string) => void
-  readonly application: Application
+import { useSearchParams } from 'react-router'
+import { pollingInterval } from '../../store/defaults'
+import { type Application, useGetApplicationQuery } from '../../store/radix-api'
+import { PipelineFormApplyConfig } from './pipeline-form-apply-config'
+import { PipelineFormBuildBranches } from './pipeline-form-build-branches'
+import { PipelineFormDeploy } from './pipeline-form-deploy'
+import { PipelineFormPromote } from './pipeline-form-promote'
+import { useGetApplicationBranches } from './use-get-application-branches'
+import './style.css'
+import AsyncResource from '../async-resource/async-resource'
+
+export type FormProp = {
+  application: Application
+  onSuccess: (jobName: string) => void
+  pipelineName: string
 }
 
-export const CreateJobForm = (props: CreateJobFormProps) => {
-  const { onSuccess, application } = props
+const Pipelines = {
+  build: PipelineFormBuildBranches,
+  'build-deploy': PipelineFormBuildBranches,
+  promote: PipelineFormPromote,
+  deploy: PipelineFormDeploy,
+  'apply-config': PipelineFormApplyConfig,
+} satisfies Record<string, FunctionComponent<FormProp>>
 
+type SupportedPipelineNames = keyof typeof Pipelines
+
+const pipelineSearchParam = 'pipeline'
+
+export interface CreateJobFormProps {
+  appName: string
+  onSuccess: (jobName: string) => void
+}
+export default function CreateJobForm({ appName, onSuccess }: CreateJobFormProps) {
+  const { data: application, ...appState } = useGetApplicationQuery({ appName }, { pollingInterval })
   const buildBranches = useGetApplicationBranches(application)
   const hasBuildBranches = Object.keys(buildBranches).length > 0
   const [searchParams, setSearchParams] = useSearchParams()
   const pipelineNameSelectId = useId()
+  const setPipelineType = (pipeline: string) =>
+    setSearchParams((prev) => {
+      prev.set(pipelineSearchParam, pipeline)
+      return prev
+    })
 
-  const selectedPipelineName = getSelectedPipelineName(searchParams.get(PIPELINE_SEARCH_PARAM), hasBuildBranches)
-  const PipelineForm = selectedPipelineName ? PIPELINE_FORMS[selectedPipelineName] : undefined
-
-  const handlePipelineChange = (value: string) => {
-    if (!isSupportedPipelineName(value)) {
-      return
+  const pipeline = useMemo(() => {
+    const urlPipeline = searchParams.get(pipelineSearchParam)
+    if (urlPipeline && Object.keys(Pipelines).includes(urlPipeline)) {
+      return urlPipeline as SupportedPipelineNames
     }
 
-    setSearchParams((prev) => {
-      const next = new URLSearchParams(prev)
-      next.set(PIPELINE_SEARCH_PARAM, value)
-      return next
-    })
-  }
+    return (hasBuildBranches ? 'build-deploy' : '') as SupportedPipelineNames
+  }, [searchParams, hasBuildBranches])
+
+  const PipelineForm = Pipelines[pipeline]
 
   return (
-    <>
+    <AsyncResource asyncState={appState}>
       <Typography group="input" variant="text" token={{ color: 'currentColor' }}>
         Pipeline
       </Typography>
       <NativeSelect
         id={pipelineNameSelectId}
         label=""
-        value={selectedPipelineName ?? ''}
-        onChange={(event) => handlePipelineChange(event.target.value)}
+        value={pipeline}
+        onChange={(e) => setPipelineType(e.target.value)}
       >
         <option hidden value="">
           — Please select —
         </option>
-        {Object.keys(PIPELINE_FORMS).map((pipelineName) => (
-          <option value={pipelineName} key={pipelineName}>
-            {pipelineName}
+        {Object.keys(Pipelines).map((pipeline) => (
+          <option value={pipeline} key={pipeline}>
+            {pipeline}
           </option>
         ))}
       </NativeSelect>
-      {PipelineForm && selectedPipelineName && (
-        <PipelineForm onSuccess={onSuccess} application={application} pipelineName={selectedPipelineName} />
+      {PipelineForm && application && (
+        <PipelineForm onSuccess={onSuccess} application={application} pipelineName={pipeline} />
       )}
-    </>
+    </AsyncResource>
   )
 }

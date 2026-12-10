@@ -17,7 +17,7 @@ interface ApplyConfigStepProps {
 
 export const ApplyConfigStep = (props: ApplyConfigStepProps) => {
   const { registration, applyConfig } = props
-  const { status, latestJob, applyErrorMessage, jobErrorMessage, isApplying } = applyConfig
+  const { latestJob, applyErrorMessage, jobErrorMessage, isApplying, status } = applyConfig
 
   const latestJobFailed = latestJob && status === 'failed'
 
@@ -47,6 +47,15 @@ export const ApplyConfigStep = (props: ApplyConfigStepProps) => {
           <Banner.Message>
             <CircularProgress size={24} style={{ marginRight: '8px' }} />
             Radix is reading your configuration and setting up your environments. This may take a moment.{' '}
+          </Banner.Message>
+        </Banner>
+      )}
+
+      {latestJob && status === 'stopped' && (
+        <Banner variant="warning">
+          <Banner.Title>Applying your Radix config was stopped</Banner.Title>
+          <Banner.Message>
+            The job was stopped. You can try applying the config again if you wish to continue.
           </Banner.Message>
         </Banner>
       )}

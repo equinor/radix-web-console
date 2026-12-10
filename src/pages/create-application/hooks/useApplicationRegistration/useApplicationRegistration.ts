@@ -1,28 +1,30 @@
 import { useState } from 'react'
-import { knownApplicationsKey, useMsalAccountLocalStorage } from '../../../hooks/use-local-storage'
+import { knownApplicationsKey, useMsalAccountLocalStorage } from '../../../../hooks/use-local-storage'
 import {
   type ApplicationRegistrationUpsertResponse,
   radixApi,
   useModifyRegistrationDetailsMutation,
   useRegisterApplicationMutation,
-} from '../../../store/radix-api'
-import { toRegistrationFormValues } from '../CreateApplicationPage.utils'
-import {
-  getRegistrationChanges,
-  sanitizeApplicationName,
-} from '../components/create-application-wizard/CreateApplicationWizard.utils'
-import type { RegistrationFormValues } from '../components/register-application-form/RegisterApplicationForm.types'
+} from '../../../../store/radix-api'
+import type { RegistrationFormValues } from '../../components/register-application-form/RegisterApplicationForm.types'
+import { toRegistrationFormValues } from '../../createApplicationPage.utils'
+import { getRegistrationChanges, sanitizeApplicationName } from './useApplicationRegistration.utils'
 
-export const useApplicationRegistration = (
-  initialRegistration: RegistrationFormValues,
-  initiallyRegistered: boolean
-) => {
+const DEFAULT_REGISTRATION: RegistrationFormValues = {
+  name: '',
+  repository: '',
+  configBranch: 'main',
+  radixConfigFullName: 'radixconfig.yaml',
+  configurationItem: undefined,
+  adGroups: [],
+  adUsers: [],
+}
+
+export const useApplicationRegistration = (existingRegistration?: RegistrationFormValues) => {
   // Draft registration represents the current state of the form that the user is editing. It may contain unsaved changes.
-  const [draftRegistration, setDraftRegistration] = useState(initialRegistration)
+  const [draftRegistration, setDraftRegistration] = useState(existingRegistration ?? DEFAULT_REGISTRATION)
 
-  const [savedRegistration, setSavedRegistration] = useState<RegistrationFormValues | undefined>(
-    initiallyRegistered ? initialRegistration : undefined
-  )
+  const [savedRegistration, setSavedRegistration] = useState(existingRegistration)
   const [registrationError, setRegistrationError] = useState<{ cause: unknown }>()
   const [warnings, setWarnings] = useState<string[]>([])
   const [acknowledgeWarnings, setAcknowledgeWarnings] = useState(false)
@@ -147,8 +149,7 @@ export const useApplicationRegistration = (
   return {
     draftRegistration,
     setDraftRegistration,
-    savedRegistration,
-    savedAppName: savedRegistration?.name ?? initialRegistration.name,
+    setupRegistration: savedRegistration ?? DEFAULT_REGISTRATION,
     isRegistered: savedRegistration !== undefined,
     hasUnsavedChanges,
     isSubmitting,

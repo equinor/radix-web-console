@@ -9,19 +9,19 @@ import type { RegistrationFormValues } from './RegisterApplicationForm.types'
 import styles from './registerApplicationForm.module.css'
 
 interface RegisterApplicationFormProps {
-  registration: RegistrationFormValues
-  onChange: (registration: RegistrationFormValues) => void
+  readonly registration: RegistrationFormValues
+  readonly onChange: (registration: RegistrationFormValues) => void
   /**
    * When true, indicates that the application has already been registered,
    * this will turn the form into a edit mode where certain fields are locked and cannot be changed.
    */
-  hasRegisteredApp: boolean
-  isSubmitting: boolean
-  error?: { cause: unknown }
+  readonly hasRegisteredApp: boolean
+  readonly isSubmitting: boolean
+  readonly error?: { cause: unknown }
   /** In some cases (eg. playground) there may be warnings that need to be acknowledged by the user before proceeding */
-  warnings: string[]
-  acknowledgeWarnings: boolean
-  onAcknowledgeWarningsChange: (acknowledgeWarnings: boolean) => void
+  readonly warnings: string[]
+  readonly acknowledgeWarnings: boolean
+  readonly onAcknowledgeWarningsChange: (acknowledgeWarnings: boolean) => void
 }
 
 export const RegisterApplicationForm = (props: RegisterApplicationFormProps) => {

@@ -10,8 +10,10 @@ interface ConfigureGitHubWebhookProps {
   readonly sharedSecret?: string
 }
 
-export function ConfigureGitHubWebhook({ repository, appName, sharedSecret }: ConfigureGitHubWebhookProps) {
+export const ConfigureGitHubWebhook = (props: ConfigureGitHubWebhookProps) => {
+  const { repository, appName, sharedSecret } = props
   const radixZoneDNS = configVariables.RADIX_DNS_ZONE
+
   return (
     <div className="grid grid--gap-medium">
       <Typography>

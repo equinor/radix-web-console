@@ -11,15 +11,21 @@ const MIN_SEARCH_LENGTH = 3
 const MAX_RESULTS = 10
 
 interface ConfigurationItemSelectProps {
-  name?: string
+  readonly name?: string
   /** ServiceNow appId of the currently selected configuration item */
-  configurationItem?: number
-  onChange: (configurationItem: Application | null) => void
-  disabled?: boolean
+  readonly configurationItem?: number
+  readonly onChange: (configurationItem: Application | null) => void
+  readonly disabled?: boolean
 }
 
+/**
+ * Select component for choosing a ServiceNow configuration item from the Business Applications Inventory.
+ * Lets the user search for and select a configuration item, displaying its details in an info popover.
+ * Debounces search requests to avoid excessive API calls.
+ */
 export const ConfigurationItemSelect = (props: ConfigurationItemSelectProps) => {
   const { name, configurationItem, onChange, disabled } = props
+  const hasConfigurationItem = Boolean(configurationItem)
 
   const [knownItems, setKnownItems] = useState<Record<number, Application>>({})
   const [searchError, setSearchError] = useState<{ cause: unknown }>()
@@ -27,7 +33,6 @@ export const ConfigurationItemSelect = (props: ConfigurationItemSelectProps) => 
 
   const [getApplications] = serviceNowApi.endpoints.getApplications.useLazyQuery()
 
-  const hasConfigurationItem = Boolean(configurationItem)
   const {
     currentData: currentItem,
     isLoading: isLoadingCurrentItem,
@@ -96,6 +101,7 @@ export const ConfigurationItemSelect = (props: ConfigurationItemSelectProps) => 
         isDisabled={disabled}
         isLoading={isLoadingCurrentItem}
       />
+
       {isCurrentItemError && (
         <div role="alert">
           <Banner variant="danger">
@@ -104,6 +110,7 @@ export const ConfigurationItemSelect = (props: ConfigurationItemSelectProps) => 
           </Banner>
         </div>
       )}
+
       {searchError && (
         <div role="alert">
           <Banner variant="danger">

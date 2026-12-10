@@ -1,45 +1,35 @@
 import { Button, CircularProgress, Typography } from '@equinor/eds-core-react'
 import { useRef, useState } from 'react'
 import styles from './wizard.module.css'
+import type { WizardStep } from './wizard.types'
 import { getScrollParent } from './wizard.utils'
 import { WizardProgressIndicator } from './wizard-progress-indicator/WizardProgressIndicator'
 
-export type WizardStep = {
-  title: string
-  titleShort?: string
-  skipCheckMark?: boolean
-  isFailed?: boolean
-  content: React.ReactNode
-  nextDisabled?: boolean
-  previousDisabled?: boolean
-  nextButtonText?: string
-  previousButtonText?: string
-  /** Return false to stay on the current step. */
-  onNext?: () => false | undefined | Promise<false | undefined>
-  onPrevious?: () => void
-  skip?: { buttonText: string; onSkip: () => void }
-}
-
 interface WizardProps {
-  steps: WizardStep[]
-  /** Zero-based index of the step to show first. Defaults to the first step. */
-  initialStep?: number
-  maxNavigableStep?: number
-  lockedStep?: number
+  readonly steps: WizardStep[]
+  /** Default selected step index. Defaults to the first step. */
+  readonly initialStep?: number
+  readonly maxNavigableStep?: number
+  readonly lockedStep?: number
 }
 
 export const Wizard = (props: WizardProps) => {
-  const [selectedStep, setSelectedStep] = useState(() =>
-    Math.min(Math.max(props.initialStep ?? 0, 0), props.steps.length - 1)
-  )
+  const { steps, initialStep, maxNavigableStep, lockedStep } = props
+
+  // Ensure the initial step index is within the valid range of steps.
+  const safeIndexInitialStep = Math.min(Math.max(initialStep ?? 0, 0), steps.length - 1)
+
+  const [selectedStep, setSelectedStep] = useState(safeIndexInitialStep)
   const [isNextPending, setIsNextPending] = useState(false)
   const wizardRef = useRef<HTMLDivElement>(null)
 
-  const currentStep = props.lockedStep ?? selectedStep
-  const currentNode = props.steps[currentStep]
-  const isLastStep = currentStep === props.steps.length - 1
-  const isFirstStep = currentStep === 0
-  const isNavigationDisabled = isNextPending || props.lockedStep !== undefined
+  const currentStepIndex = lockedStep ?? selectedStep
+  const currentStep = steps[currentStepIndex]
+
+  const isLastStep = currentStepIndex === steps.length - 1
+  const isFirstStep = currentStepIndex === 0
+
+  const isNavigationDisabled = isNextPending || lockedStep !== undefined
 
   const scrollToTop = () => {
     getScrollParent(wizardRef.current).scrollTo({ top: 0, behavior: 'smooth' })
@@ -48,8 +38,8 @@ export const Wizard = (props: WizardProps) => {
   const goToNextStep = async () => {
     setIsNextPending(true)
     try {
-      if ((await currentNode.onNext?.()) === false) return
-      setSelectedStep((previousStep) => Math.min(previousStep + 1, props.steps.length - 1))
+      if ((await currentStep.onNext?.()) === false) return
+      setSelectedStep((previousStep) => Math.min(previousStep + 1, steps.length - 1))
       scrollToTop()
     } finally {
       setIsNextPending(false)
@@ -58,21 +48,21 @@ export const Wizard = (props: WizardProps) => {
 
   const goToPreviousStep = () => {
     if (isNavigationDisabled) return
-    currentNode.onPrevious?.()
+    currentStep.onPrevious?.()
     setSelectedStep((previousStep) => Math.max(previousStep - 1, 0))
     scrollToTop()
   }
 
   const skipCurrentStep = () => {
-    if (isNavigationDisabled || !currentNode.skip) return
-    currentNode.skip.onSkip()
-    setSelectedStep((previousStep) => Math.min(previousStep + 1, props.steps.length - 1))
+    if (isNavigationDisabled || !currentStep.skip) return
+    currentStep.skip.onSkip()
+    setSelectedStep((previousStep) => Math.min(previousStep + 1, steps.length - 1))
     scrollToTop()
   }
 
   const navigateToStep = (stepIndex: number) => {
-    if (isNavigationDisabled || stepIndex > (props.maxNavigableStep ?? Infinity)) return
-    setSelectedStep(Math.min(Math.max(stepIndex, 0), props.steps.length - 1))
+    if (isNavigationDisabled || stepIndex > (maxNavigableStep ?? Infinity)) return
+    setSelectedStep(Math.min(Math.max(stepIndex, 0), steps.length - 1))
     scrollToTop()
   }
 
@@ -80,18 +70,18 @@ export const Wizard = (props: WizardProps) => {
     <div ref={wizardRef} className={styles.layout}>
       <WizardProgressIndicator
         className={styles.progressIndicator}
-        currentStep={currentStep}
-        steps={props.steps}
+        currentStep={currentStepIndex}
+        steps={steps}
         onNavigate={navigateToStep}
         isNavigationDisabled={isNavigationDisabled}
-        maxNavigableStep={props.maxNavigableStep}
+        maxNavigableStep={maxNavigableStep}
       />
 
       <div>
         <Typography variant="h1" className={styles.title}>
-          {currentNode.title}
+          {currentStep.title}
         </Typography>
-        <div>{currentNode.content}</div>
+        <div>{currentStep.content}</div>
       </div>
 
       <div className={styles.actions}>
@@ -99,20 +89,21 @@ export const Wizard = (props: WizardProps) => {
           <Button
             variant="outlined"
             onClick={goToPreviousStep}
-            disabled={currentNode.previousDisabled || isNavigationDisabled}
+            disabled={currentStep.previousDisabled || isNavigationDisabled}
           >
-            {currentNode.previousButtonText ?? 'Previous'}
+            {currentStep.previousButtonText ?? 'Previous'}
           </Button>
         )}
+
         {!isLastStep && (
           <div className={styles.forwardActions}>
-            {currentNode.skip && (
+            {currentStep.skip && (
               <Button variant="outlined" onClick={skipCurrentStep} disabled={isNavigationDisabled}>
-                {currentNode.skip.buttonText}
+                {currentStep.skip.buttonText}
               </Button>
             )}
-            <Button onClick={goToNextStep} disabled={currentNode.nextDisabled || isNextPending}>
-              {currentNode.nextButtonText ?? 'Next'}
+            <Button onClick={goToNextStep} disabled={currentStep.nextDisabled || isNextPending}>
+              {currentStep.nextButtonText ?? 'Next'}
               {isNextPending && <CircularProgress size={24} />}
             </Button>
           </div>

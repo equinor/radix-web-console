@@ -6,24 +6,12 @@ import { routes } from '../../router/routes'
 import type { JobSummary } from '../../store/radix-api'
 import { useGetApplicationQuery } from '../../store/radix-api'
 import { dataSorter, sortCompareDate } from '../../utils/sort-utils'
-import { toRegistrationFormValues } from './CreateApplicationPage.utils'
 import { CreateApplicationWizard } from './components/create-application-wizard/CreateApplicationWizard'
-import type { RegistrationFormValues } from './components/register-application-form/RegisterApplicationForm.types'
-import { APPLY_CONFIG_STEP_INDEX } from './createApplicationPage.const'
 import styles from './createApplicationPage.module.css'
+import { toRegistrationFormValues } from './createApplicationPage.utils'
 
 function getLatestPipelineJob(jobs?: ReadonlyArray<JobSummary>): JobSummary | undefined {
   return dataSorter(jobs, [(left, right) => sortCompareDate(left.created, right.created, 'descending')])[0]
-}
-
-const INITIAL_REGISTRATION: RegistrationFormValues = {
-  name: '',
-  repository: '',
-  configBranch: 'main',
-  radixConfigFullName: 'radixconfig.yaml',
-  configurationItem: undefined,
-  adGroups: [],
-  adUsers: [],
 }
 
 export const CreateApplicationPage = () => {
@@ -34,32 +22,39 @@ export const CreateApplicationPage = () => {
     { skip: !appName }
   )
 
-  // An existing app arrives from ApplicationLayout to finish setup, so resume at Apply Config
-  const initialRegistration = application?.registration
+  const existingRegistration = application?.registration
     ? toRegistrationFormValues(application.registration)
-    : INITIAL_REGISTRATION
-  const initialStep = appName ? APPLY_CONFIG_STEP_INDEX : 0
+    : undefined
 
   // If there are any pre-existing apply-config jobs, get the latest one
   const initialApplyConfigJob = getLatestPipelineJob(
     application?.jobs?.filter((job) => job.pipeline === 'apply-config')
   )
 
+  const isCreatingNewApplication = !appName
+  const isAdminOfExistingApplication = Boolean(appName && application?.userIsAdmin)
+  const isMissingExistingRegistration = isAdminOfExistingApplication && !existingRegistration
+  const canShowWizard = isCreatingNewApplication || (isAdminOfExistingApplication && Boolean(existingRegistration))
+  const hasReadOnlyAccess = Boolean(application && !application.userIsAdmin)
+
   return (
     <div className={styles.bg}>
       <div className={styles.centeredLayout}>
         <AsyncResource asyncState={applicationState}>
-          {!appName || application?.userIsAdmin ? (
+          {isMissingExistingRegistration && (
+            <Banner variant="danger">
+              <Banner.Message>Could not load the application registration.</Banner.Message>
+            </Banner>
+          )}
+          {canShowWizard && (
             <CreateApplicationWizard
               key={appName}
-              initialRegistration={initialRegistration}
-              initialStep={initialStep}
-              isRegistered={Boolean(appName)}
-              initialApplyJob={initialApplyConfigJob}
+              existingRegistration={existingRegistration}
+              existingApplyConfigJob={initialApplyConfigJob}
             />
-          ) : (
-            application && <ReadOnlyAccessBanner />
           )}
+
+          {hasReadOnlyAccess && <ReadOnlyAccessBanner />}
         </AsyncResource>
       </div>
     </div>

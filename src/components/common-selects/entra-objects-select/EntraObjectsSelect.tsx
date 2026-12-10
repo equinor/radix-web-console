@@ -95,6 +95,7 @@ export const EntraObjectsSelect = (props: EntraObjectsSelectProps) => {
         isDisabled={disabled}
         isLoading={isResolvingStoredIds || isSearching}
       />
+
       {isGroupsError && (
         <div role="alert">
           <Banner variant="danger">
@@ -103,6 +104,7 @@ export const EntraObjectsSelect = (props: EntraObjectsSelectProps) => {
           </Banner>
         </div>
       )}
+
       {isServicePrincipalsError && (
         <div role="alert">
           <Banner variant="danger">
@@ -111,6 +113,7 @@ export const EntraObjectsSelect = (props: EntraObjectsSelectProps) => {
           </Banner>
         </div>
       )}
+
       {unknownOptions.length > 0 && (
         <UnknownADGroupsAlert unknownADGroups={unknownSelection.adGroups} unknownADUsers={unknownSelection.adUsers} />
       )}

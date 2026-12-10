@@ -7,14 +7,14 @@ import { handlePromiseWithToast } from '../../../components/global-top-nav/style
 import { ScrimPopup } from '../../../components/scrim-popup'
 import { pollingInterval } from '../../../store/defaults'
 import { radixApi, type UpdateAlertingConfig } from '../../../store/radix-api'
-import styles from './applicationAlerting.module.css'
 
-interface ApplicationAlertingProps {
-  readonly appName: string
+import '../style.css'
+
+interface Props {
+  appName: string
 }
 
-export const ApplicationAlerting = (props: ApplicationAlertingProps) => {
-  const { appName } = props
+const ApplicationAlerting = ({ appName }: Props) => {
   const [visibleScrim, setVisibleScrim] = useState(false)
   const {
     data: config,
@@ -56,7 +56,7 @@ export const ApplicationAlerting = (props: ApplicationAlertingProps) => {
             </Button>
           </Typography>
           <ScrimPopup title="Alert Settings" open={visibleScrim} onClose={() => setVisibleScrim(false)}>
-            <div className={styles.content}>
+            <div className="application-alerting-content">
               <Alerting
                 isSaving={savingUpdate || savingDisable || savingEnable}
                 alertingConfig={config}
@@ -71,3 +71,5 @@ export const ApplicationAlerting = (props: ApplicationAlertingProps) => {
     </AsyncResource>
   )
 }
+
+export default ApplicationAlerting

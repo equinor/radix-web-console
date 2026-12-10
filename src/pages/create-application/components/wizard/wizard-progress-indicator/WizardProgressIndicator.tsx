@@ -1,27 +1,22 @@
 import { Icon, Typography } from '@equinor/eds-core-react'
 import { check, close } from '@equinor/eds-icons'
 import clsx from 'clsx'
-
+import type { WizardStep, WizardStepState } from '../wizard.types'
 import styles from './wizardProgressIndicator.module.css'
 
 interface WizardProgressIndicatorProps {
-  className?: string
-  currentStep: number
-  steps: {
-    title: string
-    titleShort?: string
-    skipCheckMark?: boolean
-    isFailed?: boolean
-  }[]
-  onNavigate: (stepIndex: number) => void
-  isNavigationDisabled?: boolean
-  maxNavigableStep?: number
+  readonly className?: string
+  readonly currentStep: number
+  readonly steps: ReadonlyArray<WizardStep>
+  readonly onNavigate: (stepIndex: number) => void
+  readonly isNavigationDisabled?: boolean
+  readonly maxNavigableStep?: number
 }
 
 export const WizardProgressIndicator = (props: WizardProgressIndicatorProps) => {
   const { currentStep, steps } = props
 
-  const getStepState = (stepIndex: number) => {
+  const getStepState = (stepIndex: number): WizardStepState => {
     if (steps[stepIndex].isFailed) return 'failed'
     if (stepIndex < currentStep && !steps[stepIndex].skipCheckMark) return 'done'
     if (stepIndex === currentStep) return 'current'
@@ -51,9 +46,11 @@ export const WizardProgressIndicator = (props: WizardProgressIndicatorProps) => 
                 {stepState === 'current' && stepIndex + 1}
                 {stepState === 'upcoming' && stepIndex + 1}
               </span>
+
               <Typography variant={isCurrent ? 'body_short_bold' : 'body_short'} as="span" className={styles.label}>
                 {step.titleShort ?? step.title}
               </Typography>
+
               {step.isFailed && <span className={styles.visuallyHidden}> (failed)</span>}
             </button>
           </li>

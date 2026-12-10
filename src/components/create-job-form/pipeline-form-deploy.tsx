@@ -1,11 +1,11 @@
 import { Button, CircularProgress, NativeSelect, Typography } from '@equinor/eds-core-react'
 import { type FormEvent, useId, useState } from 'react'
 import { useTriggerPipelineDeployMutation } from '../../store/radix-api'
+
 import { getFetchErrorMessage } from '../../store/utils/parse-errors'
 import { Alert } from '../alert'
 import { handlePromiseWithToast } from '../global-top-nav/styled-toaster'
-import type { FormProp } from './create-job-form.types'
-import './style.css'
+import type { FormProp } from './index'
 
 export function PipelineFormDeploy({ application, onSuccess }: FormProp) {
   const [trigger, state] = useTriggerPipelineDeployMutation()
@@ -61,6 +61,7 @@ export function PipelineFormDeploy({ application, onSuccess }: FormProp) {
             </NativeSelect>
           </div>
         </div>
+
         <div className="o-action-bar">
           {state.isLoading && (
             <div>

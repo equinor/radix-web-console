@@ -4,8 +4,7 @@ import { useTriggerPipelineApplyConfigMutation } from '../../store/radix-api'
 import { getFetchErrorMessage } from '../../store/utils/parse-errors'
 import { Alert } from '../alert'
 import { handlePromiseWithToast } from '../global-top-nav/styled-toaster'
-import type { FormProp } from './create-job-form.types'
-import './style.css'
+import type { FormProp } from './index'
 
 export function PipelineFormApplyConfig({ application, onSuccess }: FormProp) {
   const [trigger, state] = useTriggerPipelineApplyConfigMutation()

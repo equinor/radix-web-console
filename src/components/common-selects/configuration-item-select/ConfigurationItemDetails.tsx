@@ -4,7 +4,7 @@ import { configVariables } from '../../../utils/config'
 import { ExternalLink } from '../../link/external-link'
 
 interface ConfigurationItemDetailsProps {
-  configurationItem: Application
+  readonly configurationItem: Application
 }
 
 const getConfigurationItemUrl = (id: string) => configVariables.CMDB_CI_URL.replace(/{CIID}/g, encodeURIComponent(id))

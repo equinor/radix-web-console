@@ -3,8 +3,8 @@ import { info_circle } from '@equinor/eds-icons'
 import { type ReactNode, useRef, useState } from 'react'
 
 interface SelectInfoButtonProps {
-  ariaLabel: string
-  popoverContent: ReactNode
+  readonly ariaLabel: string
+  readonly popoverContent: ReactNode
 }
 
 /** Info button with a details popover, designed to sit inside react-select's indicators container */

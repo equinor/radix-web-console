@@ -46,5 +46,4 @@ describe('useApplyConfigJob', () => {
       { skip: true, pollingInterval: WAITING_FOR_FINISH }
     )
   })
-
 })

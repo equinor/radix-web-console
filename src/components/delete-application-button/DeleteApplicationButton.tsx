@@ -18,12 +18,13 @@ interface DeleteApplicationButtonProps {
 
 export const DeleteApplicationButton = (props: DeleteApplicationButtonProps) => {
   const [isDeleteDialogOpen, setIsDeleteDialogOpen] = useState(false)
-  const [deleteConfirmationMessage, setDeleteConfirmationMessage] = useState('')
+  const [userTypedConfirmationMessage, setUserTypedConfirmationMessage] = useState('')
+
   const navigate = useNavigate()
+  const [deleteApplication, { isLoading: isDeleting }] = useDeleteApplicationMutation()
 
   const [, setFavourites] = useMsalAccountLocalStorage<Array<string>>(favouriteApplicationsKey, [])
   const [, setKnownApplicationNames] = useMsalAccountLocalStorage<Array<string>>(knownApplicationsKey, [])
-  const [deleteApplication, { isLoading: isDeleting }] = useDeleteApplicationMutation()
 
   const removeApplicationFromLocalStorage = () => {
     setKnownApplicationNames((applicationNames) =>
@@ -34,7 +35,7 @@ export const DeleteApplicationButton = (props: DeleteApplicationButtonProps) => 
 
   const closeDeleteDialog = () => {
     setIsDeleteDialogOpen(false)
-    setDeleteConfirmationMessage('')
+    setUserTypedConfirmationMessage('')
   }
 
   const confirmDelete = handlePromiseWithToast(async () => {
@@ -70,9 +71,9 @@ export const DeleteApplicationButton = (props: DeleteApplicationButtonProps) => 
           <TextField
             autoComplete="off"
             label="Type delete to confirm"
-            onChange={(event) => setDeleteConfirmationMessage(event.target.value)}
+            onChange={(event) => setUserTypedConfirmationMessage(event.target.value)}
             disabled={isDeleting}
-            value={deleteConfirmationMessage}
+            value={userTypedConfirmationMessage}
           />
         </Dialog.Content>
         <Dialog.Actions>
@@ -81,7 +82,7 @@ export const DeleteApplicationButton = (props: DeleteApplicationButtonProps) => 
           </Button>
           <Button
             color="danger"
-            disabled={deleteConfirmationMessage.trim() !== 'delete' || isDeleting}
+            disabled={userTypedConfirmationMessage.trim() !== 'delete' || isDeleting}
             onClick={confirmDelete}
           >
             {isDeleting ? 'Deleting…' : 'Delete'}
