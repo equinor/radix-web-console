@@ -11,12 +11,10 @@ import { getFetchErrorMessage } from '../../store/utils/parse-errors'
 import { Alert } from '../alert'
 import { handlePromiseWithToast } from '../global-top-nav/styled-toaster'
 import type { FormProp } from './index'
-import { MissingRadixConfigAlert } from './missing-radix-config-alert'
 import { TargetEnvs } from './target-envs'
 import { useGetApplicationBranches } from './use-get-application-branches'
 
 export function PipelineFormBuildBranches({ onSuccess, application, pipelineName }: FormProp) {
-  const hasEnvironments = application.environments && application.environments.length > 0
   const isBuildDeployPipeline = pipelineName === 'build-deploy'
   const [triggerBuild, buildState] = useTriggerPipelineBuildMutation()
   const [triggerBuildDeploy, buildDeployState] = useTriggerPipelineBuildDeployMutation()
@@ -107,7 +105,7 @@ export function PipelineFormBuildBranches({ onSuccess, application, pipelineName
   return (
     <form onSubmit={handleSubmit}>
       <fieldset disabled={createJobState.isLoading} className="grid grid--gap-medium">
-        {hasEnvironments && hasBranches ? (
+        {hasBranches ? (
           <div className="grid grid--gap-small input">
             <Typography
               className="input-label"
@@ -173,19 +171,13 @@ export function PipelineFormBuildBranches({ onSuccess, application, pipelineName
           </div>
         ) : (
           <>
-            {!hasEnvironments ? (
-              <MissingRadixConfigAlert application={application} />
-            ) : (
-              <>
-                {!hasBranches && (
-                  <Alert className="icon">
-                    <Icon data={info_circle} color="primary" />
-                    <div>
-                      <Typography>No environments are configured to be built by Radix.</Typography>
-                    </div>
-                  </Alert>
-                )}
-              </>
+            {!hasBranches && (
+              <Alert className="icon">
+                <Icon data={info_circle} color="primary" />
+                <div>
+                  <Typography>No environments are configured to be built by Radix.</Typography>
+                </div>
+              </Alert>
             )}
           </>
         )}

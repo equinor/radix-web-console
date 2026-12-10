@@ -36,7 +36,6 @@ export interface CreateJobFormProps {
 }
 export default function CreateJobForm({ appName, onSuccess }: CreateJobFormProps) {
   const { data: application, ...appState } = useGetApplicationQuery({ appName }, { pollingInterval })
-  const hasEnvironments = application?.environments?.length
   const buildBranches = useGetApplicationBranches(application)
   const hasBuildBranches = Object.keys(buildBranches).length > 0
   const [searchParams, setSearchParams] = useSearchParams()
@@ -53,8 +52,8 @@ export default function CreateJobForm({ appName, onSuccess }: CreateJobFormProps
       return urlPipeline as SupportedPipelineNames
     }
 
-    return (!hasEnvironments ? 'apply-config' : hasBuildBranches ? 'build-deploy' : '') as SupportedPipelineNames
-  }, [searchParams, hasEnvironments, hasBuildBranches])
+    return (hasBuildBranches ? 'build-deploy' : '') as SupportedPipelineNames
+  }, [searchParams, hasBuildBranches])
 
   const PipelineForm = Pipelines[pipeline]
 

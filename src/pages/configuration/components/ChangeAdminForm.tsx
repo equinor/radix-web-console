@@ -2,8 +2,8 @@ import { Accordion, Button, CircularProgress, Typography } from '@equinor/eds-co
 import { difference } from 'lodash-es'
 import { type FormEvent, useState } from 'react'
 import { AppConfigAdGroups } from '../../../components/app-config-ad-groups'
+import type { EntraObjectsSelection } from '../../../components/common-selects/entra-objects-select/entraObjectsSelect.types'
 import { handlePromiseWithToast } from '../../../components/global-top-nav/styled-toaster'
-import type { AdGroupItem } from '../../../components/graph/adGroups'
 import { type ApplicationRegistration, useModifyRegistrationDetailsMutation } from '../../../store/radix-api'
 
 const isEqual = (a: Array<unknown>, b: Array<unknown>) => a.length == b.length && difference(a, b).length === 0
@@ -13,10 +13,8 @@ interface Props {
   refetch: () => unknown
 }
 export default function ChangeAdminForm({ registration, refetch }: Props) {
-  const [adminAdGroup, setAdminAdGroup] = useState<Array<string>>()
-  const [adminAdUser, setAdminAdUser] = useState<Array<string>>()
-  const [readerAdGroup, setReaderAdGroup] = useState<Array<string>>()
-  const [readerAdUser, setReaderAdUser] = useState<Array<string>>()
+  const [adminSelection, setAdminSelection] = useState<EntraObjectsSelection>()
+  const [readerSelection, setReaderSelection] = useState<EntraObjectsSelection>()
   const [mutate, { isLoading }] = useModifyRegistrationDetailsMutation()
 
   const handleSubmit = handlePromiseWithToast(async (ev: FormEvent<HTMLFormElement>) => {
@@ -27,36 +25,30 @@ export default function ChangeAdminForm({ registration, refetch }: Props) {
       applicationRegistrationPatchRequest: {
         acknowledgeWarnings: true,
         applicationRegistrationPatch: {
-          adGroups: adminAdGroup || registration.adGroups,
-          adUsers: adminAdUser || registration.adUsers,
-          readerAdGroups: readerAdGroup || registration.readerAdGroups,
-          readerAdUsers: readerAdUser || registration.readerAdUsers,
+          adGroups: adminSelection?.adGroups ?? registration.adGroups,
+          adUsers: adminSelection?.adUsers ?? registration.adUsers,
+          readerAdGroups: readerSelection?.adGroups ?? registration.readerAdGroups,
+          readerAdUsers: readerSelection?.adUsers ?? registration.readerAdUsers,
         },
       },
     }).unwrap()
     await refetch()
-    setAdminAdGroup(undefined)
-    setReaderAdGroup(undefined)
+    setAdminSelection(undefined)
+    setReaderSelection(undefined)
   })
 
   const adminUnchanged =
-    (adminAdGroup == null || isEqual(adminAdGroup, registration.adGroups ?? [])) &&
-    (adminAdUser == null || isEqual(adminAdUser, registration.adUsers ?? []))
+    !adminSelection ||
+    (isEqual(adminSelection.adGroups, registration.adGroups ?? []) &&
+      isEqual(adminSelection.adUsers, registration.adUsers ?? []))
 
   const readerUnchanged =
-    (readerAdGroup == null || isEqual(readerAdGroup, registration.readerAdGroups ?? [])) &&
-    (readerAdUser == null || isEqual(readerAdUser, registration.readerAdUsers ?? []))
+    !readerSelection ||
+    (isEqual(readerSelection.adGroups, registration.readerAdGroups ?? []) &&
+      isEqual(readerSelection.adUsers, registration.readerAdUsers ?? []))
 
   const isUnchanged = adminUnchanged && readerUnchanged
 
-  const handleReaderAdGroupsChange = (value: Readonly<AdGroupItem[]>) => {
-    setReaderAdGroup(value.filter((x) => x.type === 'Group').map((v) => v.id))
-    setReaderAdUser(value.filter((x) => x.type !== 'Group').map((x) => x.id))
-  }
-  const handleAdGroupsChange = (value: Readonly<AdGroupItem[]>) => {
-    setAdminAdGroup(value.filter((x) => x.type === 'Group').map((v) => v.id))
-    setAdminAdUser(value.filter((x) => x.type !== 'Group').map((x) => x.id))
-  }
   return (
     <Accordion className="accordion" chevronPosition="right">
       <Accordion.Item style={{ overflow: 'visible' }} isExpanded={true}>
@@ -70,15 +62,15 @@ export default function ChangeAdminForm({ registration, refetch }: Props) {
             <div className="grid grid--gap-medium">
               <AppConfigAdGroups
                 labeling={'Administrators'}
-                adGroups={registration.adGroups}
-                adUsers={registration.adUsers}
-                onChange={handleAdGroupsChange}
+                adGroups={adminSelection?.adGroups ?? registration.adGroups}
+                adUsers={adminSelection?.adUsers ?? registration.adUsers}
+                onChange={setAdminSelection}
               />
               <AppConfigAdGroups
                 labeling={'Readers'}
-                adGroups={registration.readerAdGroups}
-                adUsers={registration.readerAdUsers}
-                onChange={handleReaderAdGroupsChange}
+                adGroups={readerSelection?.adGroups ?? registration.readerAdGroups}
+                adUsers={readerSelection?.adUsers ?? registration.readerAdUsers}
+                onChange={setReaderSelection}
               />
             </div>
             {isLoading ? (

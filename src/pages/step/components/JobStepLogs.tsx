@@ -1,8 +1,7 @@
 import { Accordion, Typography } from '@equinor/eds-core-react'
 import { StreamingLog } from '../../../components/code/log'
-import { getPipelineJobStepLogsStreamUrl } from '../../../store/eventstream-log-api'
-import { radixApi, type Step, useGetPipelineJobStepLogsQuery } from '../../../store/radix-api'
-import { getFetchErrorCode } from '../../../store/utils/parse-errors'
+import { usePipelineJobStepLogs } from '../../../hooks/usePipelineStepLogs'
+import type { Step } from '../../../store/radix-api'
 import { HistoricalLog } from './HistoricalLog'
 
 import '../style.css'
@@ -14,14 +13,9 @@ interface StepLogsProps {
   step: Pick<Step, 'name'>
 }
 
-export function JobStepLogs({ appName, jobName, step }: StepLogsProps) {
-  const [getLog] = radixApi.endpoints.getPipelineJobStepLogs.useLazyQuery()
-  const state = useGetPipelineJobStepLogsQuery(
-    { appName, jobName, stepName: step.name, lines: '1' },
-    { skip: !appName || !jobName || !step.name, pollingInterval: 0 }
-  )
-  const eventStreamUrl = getPipelineJobStepLogsStreamUrl(appName, jobName, step.name)
-  const notFound = state.isError && getFetchErrorCode(state.error) === 404
+export const JobStepLogs = (props: StepLogsProps) => {
+  const { appName, jobName, step } = props
+  const log = usePipelineJobStepLogs(appName, jobName, step.name)
 
   return (
     <Accordion className="accordion elevated" chevronPosition="right">
@@ -32,16 +26,11 @@ export function JobStepLogs({ appName, jobName, step }: StepLogsProps) {
           </Accordion.HeaderTitle>
         </Accordion.Header>
         <Accordion.Panel>
-          {notFound ? (
+          {log.isHistorical ? (
             <HistoricalLog appName={appName} jobName={jobName} step={step} />
           ) : (
-            <AsyncResource asyncState={state}>
-              <StreamingLog
-                eventStreamUrl={eventStreamUrl}
-                copy
-                download
-                downloadCb={() => getLog({ appName, jobName, stepName: step.name, file: 'true' }, false).unwrap()}
-              />
+            <AsyncResource asyncState={log.state}>
+              <StreamingLog eventStreamUrl={log.eventStreamUrl} copy download downloadCb={log.downloadLog} />
             </AsyncResource>
           )}
         </Accordion.Panel>

@@ -1,10 +1,9 @@
 import { Accordion, Button, CircularProgress, Typography } from '@equinor/eds-core-react'
 import { type FormEvent, useState } from 'react'
 import { Alert } from '../../../components/alert'
-import { AppConfigConfigurationItem } from '../../../components/app-config-ci'
+import { ConfigurationItemSelect } from '../../../components/common-selects/configuration-item-select/ConfigurationItemSelect'
 import { handlePromiseWithToast } from '../../../components/global-top-nav/styled-toaster'
 import { useModifyRegistrationDetailsMutation } from '../../../store/radix-api'
-import type { Application } from '../../../store/service-now-api'
 import { getFetchErrorMessage } from '../../../store/utils/parse-errors'
 
 interface Props {
@@ -14,8 +13,10 @@ interface Props {
 }
 
 export const ChangeConfigurationItemForm = ({ appName, configurationItem, refetch }: Props) => {
-  const [newCI, setNewCI] = useState<Application | null>(null)
+  const [newCI, setNewCI] = useState<number | null>()
   const [mutate, { isLoading, error }] = useModifyRegistrationDetailsMutation()
+  const savedCIAppId = configurationItem ? Number(configurationItem) : undefined
+  const hasSelectionChanged = newCI !== undefined && newCI !== (savedCIAppId ?? null)
 
   const handleSubmit = handlePromiseWithToast(async (ev: FormEvent) => {
     ev.preventDefault()
@@ -24,12 +25,13 @@ export const ChangeConfigurationItemForm = ({ appName, configurationItem, refetc
       appName,
       applicationRegistrationPatchRequest: {
         applicationRegistrationPatch: {
-          configurationItem: newCI!.appId.toString(), //Button is disabled if newCI is not set
+          configurationItem: newCI?.toString() ?? '',
         },
       },
     }).unwrap()
 
     await refetch?.()
+    setNewCI(undefined)
   })
 
   return (
@@ -49,9 +51,9 @@ export const ChangeConfigurationItemForm = ({ appName, configurationItem, refetc
                 </Alert>
               </div>
             )}
-            <AppConfigConfigurationItem
-              configurationItem={Number(configurationItem)}
-              configurationItemChangeCallback={setNewCI}
+            <ConfigurationItemSelect
+              configurationItem={newCI === undefined ? savedCIAppId : (newCI ?? undefined)}
+              onChange={(item) => setNewCI(item?.appId ?? null)}
               disabled={isLoading}
             />
             <div>
@@ -60,7 +62,7 @@ export const ChangeConfigurationItemForm = ({ appName, configurationItem, refetc
                   <CircularProgress size={24} /> Updating…
                 </>
               ) : (
-                <Button color="danger" type="submit" disabled={!newCI || newCI?.appId === Number(configurationItem)}>
+                <Button color="danger" type="submit" disabled={!hasSelectionChanged}>
                   Change configuration item
                 </Button>
               )}

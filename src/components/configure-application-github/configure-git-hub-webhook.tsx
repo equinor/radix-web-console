@@ -4,10 +4,16 @@ import { CompactCopyButton } from '../compact-copy-button'
 import { ExternalLink } from '../link/external-link'
 import imageWebhook from './webhook02.png'
 
-type Props = { repository: string; appName: string; sharedSecret?: string }
+interface ConfigureGitHubWebhookProps {
+  readonly repository: string
+  readonly appName: string
+  readonly sharedSecret?: string
+}
 
-export function ConfigureGitHubWebhook({ repository, appName, sharedSecret }: Props) {
+export const ConfigureGitHubWebhook = (props: ConfigureGitHubWebhookProps) => {
+  const { repository, appName, sharedSecret } = props
   const radixZoneDNS = configVariables.RADIX_DNS_ZONE
+
   return (
     <div className="grid grid--gap-medium">
       <Typography>

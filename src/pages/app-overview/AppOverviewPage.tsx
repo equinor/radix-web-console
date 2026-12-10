@@ -14,7 +14,13 @@ import { withRouteParams } from '../../utils/router'
 
 const LATEST_JOBS_LIMIT = 5
 
-function AppOverviewPage({ appName }: { appName: string }) {
+interface AppOverviewPageProps {
+  readonly appName: string
+}
+
+const AppOverviewPage = (props: AppOverviewPageProps) => {
+  const { appName } = props
+
   const isPlayground =
     Object.values(configVariables.CLUSTERS).find(({ baseUrl }) => baseUrl === configVariables.RADIX_DNS_ZONE)
       ?.isPlayground ?? false
@@ -44,10 +50,12 @@ function AppOverviewPage({ appName }: { appName: string }) {
         {dnsAliases && <DNSAliases appName={appName} dnsAliases={dnsAliases} title={'DNS aliases'} />}
         {DNSAliases && <DNSAliases appName={appName} dnsAliases={dnsExternalAliases} title={'DNS external aliases'} />}
 
-        <div className="grid grid--gap-small">
-          <Typography variant="h4">Environments</Typography>
-          {application && <EnvironmentCardList application={application} />}
-        </div>
+        {application && (
+          <div className="grid grid--gap-small">
+            <Typography variant="h4">Environments</Typography>
+            <EnvironmentCardList application={application} />
+          </div>
+        )}
 
         <PipelineJobsTable appName={appName} jobs={jobs} limit={LATEST_JOBS_LIMIT} />
       </AsyncResource>

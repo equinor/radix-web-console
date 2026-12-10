@@ -1,0 +1,9 @@
+.optionLabel {
+  display: flex;
+  align-items: center;
+  padding-left: var(--eds_spacing_x_small);
+}
+
+.unknown {
+  background-color: var(--eds_interactive_danger__highlight);
+}
