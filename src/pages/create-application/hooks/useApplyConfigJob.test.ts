@@ -1,6 +1,7 @@
 import { renderHook } from '@testing-library/react'
 import type { JobSummary } from '../../../store/radix-api'
-import { useApplyConfigJob, WAITING_FOR_FINISH } from './useApplyConfigJob'
+import { APPLY_CONFIG_JOB_POLLING_INTERVAL_MS } from './applyConfigJob.const'
+import { useApplyConfigJob } from './useApplyConfigJob'
 
 const { getApplicationJob } = vi.hoisted(() => ({ getApplicationJob: vi.fn() }))
 
@@ -28,7 +29,7 @@ describe('useApplyConfigJob', () => {
 
     expect(getApplicationJob).toHaveBeenLastCalledWith(
       { appName: 'example', jobName: initialRunningJob.name },
-      { skip: false, pollingInterval: WAITING_FOR_FINISH }
+      { skip: false, pollingInterval: APPLY_CONFIG_JOB_POLLING_INTERVAL_MS }
     )
   })
 
@@ -43,7 +44,7 @@ describe('useApplyConfigJob', () => {
     expect(result.current.status).toBe('succeeded')
     expect(getApplicationJob).toHaveBeenLastCalledWith(
       { appName: 'example', jobName: initialRunningJob.name },
-      { skip: true, pollingInterval: WAITING_FOR_FINISH }
+      { skip: true, pollingInterval: APPLY_CONFIG_JOB_POLLING_INTERVAL_MS }
     )
   })
 })

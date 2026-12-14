@@ -1,5 +1,5 @@
 import type { ApplicationRegistration } from '../../store/radix-api'
-import { toRegistrationFormValues } from './createApplicationPage.utils'
+import { toRegistrationFormValues } from './CreateApplicationPage.utils'
 
 const registration: ApplicationRegistration = {
   adGroups: [],

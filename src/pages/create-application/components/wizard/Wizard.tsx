@@ -1,5 +1,5 @@
 import { Button, CircularProgress, Typography } from '@equinor/eds-core-react'
-import { useRef, useState } from 'react'
+import { useId, useRef, useState } from 'react'
 import styles from './wizard.module.css'
 import type { WizardStep } from './wizard.types'
 import { getScrollParent } from './wizard.utils'
@@ -13,6 +13,15 @@ interface WizardProps {
   readonly lockedStep?: number
 }
 
+/**
+ * Reusable wizard component for multi-step forms.
+ * Key features:
+ * - Navigation between steps (next, previous, skip)
+ * - Locking a specific step
+ * - Controlling the maximum navigable step
+ * - Progress indicator
+ * - Form submission handling for steps that require it
+ */
 export const Wizard = (props: WizardProps) => {
   const { steps, initialStep, maxNavigableStep, lockedStep } = props
 
@@ -22,6 +31,7 @@ export const Wizard = (props: WizardProps) => {
   const [selectedStep, setSelectedStep] = useState(safeIndexInitialStep)
   const [isNextPending, setIsNextPending] = useState(false)
   const wizardRef = useRef<HTMLDivElement>(null)
+  const formId = useId()
 
   const currentStepIndex = lockedStep ?? selectedStep
   const currentStep = steps[currentStepIndex]
@@ -81,7 +91,19 @@ export const Wizard = (props: WizardProps) => {
         <Typography variant="h1" className={styles.title}>
           {currentStep.title}
         </Typography>
-        <div>{currentStep.content}</div>
+        {currentStep.onNext ? (
+          <form
+            id={formId}
+            onSubmit={(event) => {
+              event.preventDefault()
+              if (!isNextPending && !currentStep.nextDisabled) void goToNextStep()
+            }}
+          >
+            {currentStep.content}
+          </form>
+        ) : (
+          <div>{currentStep.content}</div>
+        )}
       </div>
 
       <div className={styles.actions}>
@@ -102,7 +124,12 @@ export const Wizard = (props: WizardProps) => {
                 {currentStep.skip.buttonText}
               </Button>
             )}
-            <Button onClick={goToNextStep} disabled={currentStep.nextDisabled || isNextPending}>
+            <Button
+              type={currentStep.onNext ? 'submit' : 'button'}
+              form={currentStep.onNext ? formId : undefined}
+              onClick={currentStep.onNext ? undefined : goToNextStep}
+              disabled={currentStep.nextDisabled || isNextPending}
+            >
               {currentStep.nextButtonText ?? 'Next'}
               {isNextPending && <CircularProgress size={24} />}
             </Button>

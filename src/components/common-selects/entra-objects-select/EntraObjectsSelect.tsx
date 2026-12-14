@@ -42,7 +42,7 @@ export const EntraObjectsSelect = (props: EntraObjectsSelectProps) => {
     error: servicePrincipalsError,
   } = useGetAdServicePrincipalQuery({ ids: adUsers })
 
-  const { loadSelectOptions, isSearching } = useEntraObjectsSearch()
+  const { loadSelectOptions, isSearching, searchError } = useEntraObjectsSearch()
 
   const isResolvingGroups = isFetchingGroups || areGroupsUninitialized
   const isResolvingServicePrincipals = isFetchingServicePrincipals || areServicePrincipalsUninitialized
@@ -110,6 +110,15 @@ export const EntraObjectsSelect = (props: EntraObjectsSelectProps) => {
           <Banner variant="danger">
             <Banner.Title>Could not load Entra service principals.</Banner.Title>
             <Banner.Message>{getFetchErrorMessage(servicePrincipalsError)}</Banner.Message>
+          </Banner>
+        </div>
+      )}
+
+      {searchError && (
+        <div role="alert">
+          <Banner variant="danger">
+            <Banner.Title>Could not search Entra ID.</Banner.Title>
+            <Banner.Message>{getFetchErrorMessage(searchError.cause)}</Banner.Message>
           </Banner>
         </div>
       )}

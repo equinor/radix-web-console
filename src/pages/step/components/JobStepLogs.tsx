@@ -1,6 +1,6 @@
 import { Accordion, Typography } from '@equinor/eds-core-react'
 import { StreamingLog } from '../../../components/code/log'
-import { usePipelineJobStepLogs } from '../../../hooks/usePipelineStepLogs'
+import { usePipelineJobStepLogs } from '../../../hooks/usePipelineJobStepLogs'
 import type { Step } from '../../../store/radix-api'
 import { HistoricalLog } from './HistoricalLog'
 

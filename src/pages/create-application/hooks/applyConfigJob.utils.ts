@@ -8,4 +8,4 @@ export const getApplyConfigJobStatus = (job?: JobSummary): SimplifiedApplyConfig
 }
 
 export const isApplyConfigJobFinished = (status: JobSummary['status']) =>
-  status === 'Succeeded' || status === 'Failed' || status === 'Stopped' || status === 'StoppedNoChanges'
+  status !== undefined && ['succeeded', 'failed', 'stopped'].includes(APPLY_CONFIG_JOB_STATUSES[status])

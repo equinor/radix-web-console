@@ -1,9 +1,10 @@
 import { render, screen } from '@testing-library/react'
 import { EntraObjectsSelect } from './EntraObjectsSelect'
 
-const { getAdGroups, getServicePrincipals } = vi.hoisted(() => ({
+const { getAdGroups, getServicePrincipals, searchState } = vi.hoisted(() => ({
   getAdGroups: vi.fn(),
   getServicePrincipals: vi.fn(),
+  searchState: vi.fn(),
 }))
 
 vi.mock('../../../store/ms-graph-api', () => ({
@@ -11,7 +12,7 @@ vi.mock('../../../store/ms-graph-api', () => ({
   useGetAdServicePrincipalQuery: getServicePrincipals,
 }))
 vi.mock('./useEntraObjectsSearch', () => ({
-  useEntraObjectsSearch: () => ({ loadSelectOptions: () => {}, isSearching: false }),
+  useEntraObjectsSearch: searchState,
 }))
 vi.mock('../../async-select-field/AsyncSelectField', () => ({
   AsyncSelectField: (props: { value?: readonly { displayName: string }[] }) => (
@@ -23,6 +24,7 @@ vi.mock('../../component/unknown-ad-groups-alert', () => ({ UnknownADGroupsAlert
 
 describe('EntraObjectsSelect', () => {
   beforeEach(() => {
+    searchState.mockReturnValue({ loadSelectOptions: () => {}, isSearching: false })
     getAdGroups.mockImplementation(({ ids }: { ids: string[] }) => ({
       currentData: ids.map((id) => ({ id, displayName: `Group ${id}` })),
       isFetching: false,
@@ -47,5 +49,18 @@ describe('EntraObjectsSelect', () => {
     rerender(<EntraObjectsSelect label="Administrators" adGroups={['group-2']} adUsers={[]} onChange={() => {}} />)
 
     expect(screen.getByTestId('selected-options').textContent).toBe('Group group-2')
+  })
+
+  it('shows a search failure inline', () => {
+    searchState.mockReturnValue({
+      loadSelectOptions: () => {},
+      isSearching: false,
+      searchError: { cause: 'Graph unavailable' },
+    })
+
+    render(<EntraObjectsSelect label="Administrators" adGroups={[]} adUsers={[]} onChange={() => {}} />)
+
+    expect(screen.getByRole('alert').textContent).toContain('Could not search Entra ID.')
+    expect(screen.getByRole('alert').textContent).toContain('Graph unavailable')
   })
 })

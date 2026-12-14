@@ -22,6 +22,7 @@ export const SelectInfoButton = (props: SelectInfoButtonProps) => {
   return (
     <span onMouseDown={stopEventFromReachingSelect} onClick={stopEventFromReachingSelect}>
       <Button
+        type="button"
         ref={buttonRef}
         variant="ghost_icon"
         aria-label={ariaLabel}

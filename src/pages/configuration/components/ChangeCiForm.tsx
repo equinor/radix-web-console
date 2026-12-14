@@ -16,7 +16,7 @@ export const ChangeConfigurationItemForm = ({ appName, configurationItem, refetc
   const [newCI, setNewCI] = useState<number | null>()
   const [mutate, { isLoading, error }] = useModifyRegistrationDetailsMutation()
   const savedCIAppId = configurationItem ? Number(configurationItem) : undefined
-  const hasSelectionChanged = newCI !== undefined && newCI !== (savedCIAppId ?? null)
+  const hasSelectionChanged = newCI != null && newCI !== savedCIAppId
 
   const handleSubmit = handlePromiseWithToast(async (ev: FormEvent) => {
     ev.preventDefault()

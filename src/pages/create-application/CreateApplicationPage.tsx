@@ -2,17 +2,12 @@ import { Button } from '@equinor/eds-core-react'
 import { Link, useParams } from 'react-router'
 import AsyncResource from '../../components/async-resource/async-resource'
 import { Banner } from '../../components/banner/Banner'
+import { DocumentTitle } from '../../components/document-title'
 import { routes } from '../../router/routes'
-import type { JobSummary } from '../../store/radix-api'
 import { useGetApplicationQuery } from '../../store/radix-api'
-import { dataSorter, sortCompareDate } from '../../utils/sort-utils'
+import { getLatestPipelineJob, toRegistrationFormValues } from './CreateApplicationPage.utils'
 import { CreateApplicationWizard } from './components/create-application-wizard/CreateApplicationWizard'
 import styles from './createApplicationPage.module.css'
-import { toRegistrationFormValues } from './createApplicationPage.utils'
-
-function getLatestPipelineJob(jobs?: ReadonlyArray<JobSummary>): JobSummary | undefined {
-  return dataSorter(jobs, [(left, right) => sortCompareDate(left.created, right.created, 'descending')])[0]
-}
 
 export const CreateApplicationPage = () => {
   const { appName } = useParams<{ appName?: string }>()
@@ -39,6 +34,7 @@ export const CreateApplicationPage = () => {
 
   return (
     <div className={styles.bg}>
+      <DocumentTitle title={'Create Application'} />
       <div className={styles.centeredLayout}>
         <AsyncResource asyncState={applicationState}>
           {isMissingExistingRegistration && (

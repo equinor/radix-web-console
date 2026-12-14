@@ -16,3 +16,5 @@ export const APPLY_CONFIG_JOB_STATUSES = {
   StoppedNoChanges: 'stopped',
   Succeeded: 'succeeded',
 } as const satisfies Readonly<Record<NonNullable<JobSummary['status']>, SimplifiedApplyConfigJobStatus>>
+
+export const APPLY_CONFIG_JOB_POLLING_INTERVAL_MS = 5_000 as const

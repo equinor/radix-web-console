@@ -1,13 +1,14 @@
 import { CircularProgress, List, Typography } from '@equinor/eds-core-react'
+import type { ApplicationRegistration, DeployKeyAndSecret } from '../../store/radix-api'
 import { configVariables } from '../../utils/config'
 import { CompactCopyButton } from '../compact-copy-button'
 import { ExternalLink } from '../link/external-link'
 import imageWebhook from './webhook02.png'
 
 interface ConfigureGitHubWebhookProps {
-  readonly repository: string
-  readonly appName: string
-  readonly sharedSecret?: string
+  readonly repository: ApplicationRegistration['repository']
+  readonly appName: ApplicationRegistration['name']
+  readonly sharedSecret?: DeployKeyAndSecret['sharedSecret']
 }
 
 export const ConfigureGitHubWebhook = (props: ConfigureGitHubWebhookProps) => {

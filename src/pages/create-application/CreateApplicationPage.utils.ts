@@ -1,4 +1,5 @@
-import type { ApplicationRegistration } from '../../store/radix-api'
+import type { ApplicationRegistration, JobSummary } from '../../store/radix-api'
+import { dataSorter, sortCompareDate } from '../../utils/sort-utils'
 import type { RegistrationFormValues } from './components/register-application-form/RegisterApplicationForm.types'
 
 type ExistingApplicationRegistration = Omit<ApplicationRegistration, 'adGroups' | 'adUsers'> & {
@@ -15,3 +16,7 @@ export const toRegistrationFormValues = (registration: ExistingApplicationRegist
   adGroups: registration.adGroups ?? [],
   adUsers: registration.adUsers ?? [],
 })
+
+export const getLatestPipelineJob = (jobs?: ReadonlyArray<JobSummary>): JobSummary | undefined => {
+  return dataSorter(jobs, [(left, right) => sortCompareDate(left.created, right.created, 'descending')])[0]
+}

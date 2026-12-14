@@ -2,6 +2,7 @@ import { ConfigureGitHubWebhook } from '../../../../components/configure-applica
 import type { JobSummary } from '../../../../store/radix-api'
 import { useApplicationRegistration } from '../../hooks/useApplicationRegistration/useApplicationRegistration'
 import { useApplyConfigJob } from '../../hooks/useApplyConfigJob'
+import { useConfirmAppliedRadixConfig } from '../../hooks/useConfirmAppliedRadixConfig'
 import { useDeployKeyAndSecret } from '../../hooks/useDeployKeyAndSecret'
 import { AddDeployKeyStep } from '../AddDeployKeyStep'
 import { ApplyConfigStep } from '../apply-config-step/ApplyConfigStep'
@@ -44,7 +45,12 @@ export const CreateApplicationWizard = (props: CreateApplicationWizardProps) => 
   } = useApplicationRegistration(existingRegistration)
 
   const applyConfig = useApplyConfigJob(setupRegistration.name, existingApplyConfigJob)
-  const isApplySucceeded = applyConfig.status === 'succeeded'
+
+  const { isApplySucceeded, applicationErrorMessage } = useConfirmAppliedRadixConfig(
+    setupRegistration.name,
+    isRegistered,
+    applyConfig.status
+  )
 
   const { currentData: deployKeyAndSecrets } = useDeployKeyAndSecret(setupRegistration.name, isRegistered)
 
@@ -95,7 +101,14 @@ export const CreateApplicationWizard = (props: CreateApplicationWizardProps) => 
       title: isApplySucceeded ? 'Setup Complete' : 'Apply your Radix Config',
       titleShort: 'Apply Config',
       isFailed: applyConfig.status === 'failed' || Boolean(applyConfig.applyErrorMessage),
-      content: <ApplyConfigStep registration={setupRegistration} applyConfig={applyConfig} />,
+      content: (
+        <ApplyConfigStep
+          registration={setupRegistration}
+          applyConfig={applyConfig}
+          isSetupComplete={isApplySucceeded}
+          applicationErrorMessage={applicationErrorMessage}
+        />
+      ),
     },
   ]
 

@@ -5,11 +5,13 @@ import {
   useTriggerPipelineApplyConfigMutation,
 } from '../../../store/radix-api'
 import { getFetchErrorMessage } from '../../../store/utils/parse-errors'
-import type { SimplifiedApplyConfigJobStatus } from './applyConfigJob.const'
+import { APPLY_CONFIG_JOB_POLLING_INTERVAL_MS, type SimplifiedApplyConfigJobStatus } from './applyConfigJob.const'
 import { getApplyConfigJobStatus, isApplyConfigJobFinished } from './applyConfigJob.utils'
 
-export const WAITING_FOR_FINISH = 5_000 as const
-
+/**
+ * Hook for managing the apply config job for a given application.
+ * Tracks the job status, handles polling, and provides a function to trigger the job.
+ */
 export const useApplyConfigJob = (appName: string, existingApplyConfigJob?: JobSummary) => {
   const [trackedJob, setTrackedJob] = useState(existingApplyConfigJob)
   const [applyError, setApplyError] = useState<{ cause: unknown }>()
@@ -23,7 +25,7 @@ export const useApplyConfigJob = (appName: string, existingApplyConfigJob?: JobS
     { appName, jobName: trackedJob?.name ?? '' },
     {
       skip: !trackedJob?.name || isApplyConfigJobFinished(trackedJob.status),
-      pollingInterval: WAITING_FOR_FINISH,
+      pollingInterval: APPLY_CONFIG_JOB_POLLING_INTERVAL_MS,
     }
   )
   const latestJob = trackedJob ? { ...trackedJob, status: polledJob?.status ?? trackedJob.status } : undefined

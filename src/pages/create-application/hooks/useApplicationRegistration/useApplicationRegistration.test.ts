@@ -187,4 +187,17 @@ describe('useApplicationRegistration', () => {
 
     expect(result.current.setupRegistration.repository).toBe('https://github.com/example/saved')
   })
+
+  it('reports an error instead of saving when an existing configuration item is cleared', async () => {
+    const registration = { ...createRegistration(), configurationItem: 123 }
+    const { result } = renderHook(() => useApplicationRegistration(registration))
+    act(() => result.current.setDraftRegistration({ ...registration, configurationItem: undefined }))
+
+    await act(async () => {
+      expect(await result.current.submitRegistration()).toBe(false)
+    })
+
+    expect(result.current.registrationError?.cause).toBe('Select a configuration item before saving.')
+    expect(modifyRegistration).not.toHaveBeenCalled()
+  })
 })

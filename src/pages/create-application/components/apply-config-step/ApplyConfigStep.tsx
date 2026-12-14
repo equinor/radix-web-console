@@ -13,15 +13,17 @@ import styles from './applyConfigStep.module.css'
 interface ApplyConfigStepProps {
   readonly registration: Pick<RegistrationFormValues, 'name' | 'repository' | 'configBranch' | 'radixConfigFullName'>
   readonly applyConfig: ReturnType<typeof useApplyConfigJob>
+  readonly isSetupComplete: boolean
+  readonly applicationErrorMessage?: string
 }
 
 export const ApplyConfigStep = (props: ApplyConfigStepProps) => {
-  const { registration, applyConfig } = props
+  const { registration, applyConfig, isSetupComplete, applicationErrorMessage } = props
   const { latestJob, applyErrorMessage, jobErrorMessage, isApplying, status } = applyConfig
 
   const latestJobFailed = latestJob && status === 'failed'
 
-  if (status === 'succeeded') {
+  if (isSetupComplete) {
     return <ApplyConfigSuccess registration={registration} />
   }
 
@@ -29,8 +31,7 @@ export const ApplyConfigStep = (props: ApplyConfigStepProps) => {
     <div className={styles.panel}>
       <header className={styles.header}>
         <Typography className={styles.bodyText}>
-          Radix has not read your config file yet. Applying it creates your environments so you can start building and
-          deploying.
+          Apply your config file to create your environments so you can start building and deploying.
         </Typography>
       </header>
 
@@ -47,6 +48,16 @@ export const ApplyConfigStep = (props: ApplyConfigStepProps) => {
           <Banner.Message>
             <CircularProgress size={24} style={{ marginRight: '8px' }} />
             Radix is reading your configuration and setting up your environments. This may take a moment.{' '}
+          </Banner.Message>
+        </Banner>
+      )}
+
+      {status === 'succeeded' && (
+        <Banner>
+          <Banner.Title>Config job completed</Banner.Title>
+          <Banner.Message>
+            Waiting for your application environments to become available. You can try applying the config again if they
+            do not appear.
           </Banner.Message>
         </Banner>
       )}
@@ -102,6 +113,11 @@ export const ApplyConfigStep = (props: ApplyConfigStepProps) => {
       {jobErrorMessage && (
         <Typography color="danger" role="alert">
           Could not retrieve the pipeline job status. {jobErrorMessage}
+        </Typography>
+      )}
+      {applicationErrorMessage && (
+        <Typography color="danger" role="alert">
+          Could not retrieve the application. {applicationErrorMessage}
         </Typography>
       )}
 

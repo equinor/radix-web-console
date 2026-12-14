@@ -6,8 +6,8 @@ import {
   useModifyRegistrationDetailsMutation,
   useRegisterApplicationMutation,
 } from '../../../../store/radix-api'
+import { toRegistrationFormValues } from '../../CreateApplicationPage.utils'
 import type { RegistrationFormValues } from '../../components/register-application-form/RegisterApplicationForm.types'
-import { toRegistrationFormValues } from '../../createApplicationPage.utils'
 import { getRegistrationChanges, sanitizeApplicationName } from './useApplicationRegistration.utils'
 
 const DEFAULT_REGISTRATION: RegistrationFormValues = {
@@ -20,6 +20,12 @@ const DEFAULT_REGISTRATION: RegistrationFormValues = {
   adUsers: [],
 }
 
+/**
+ * Hook for managing the state and actions related to application registration.
+ * It provides functionality for creating and updating application registrations,
+ * tracking draft and saved registration states, handling warnings, and managing
+ * submission status.
+ */
 export const useApplicationRegistration = (existingRegistration?: RegistrationFormValues) => {
   // Draft registration represents the current state of the form that the user is editing. It may contain unsaved changes.
   const [draftRegistration, setDraftRegistration] = useState(existingRegistration ?? DEFAULT_REGISTRATION)
@@ -55,6 +61,8 @@ export const useApplicationRegistration = (existingRegistration?: RegistrationFo
   const createApplication = async (registration: RegistrationFormValues) => {
     const response = await registerApplication({
       applicationRegistrationRequest: {
+        // TODO: #1481 - Remove ts-expect-error once API typing is fixed
+        // @ts-expect-error API has wrong typing for applicationRegistration field
         applicationRegistration: {
           adGroups: registration.adGroups,
           adUsers: registration.adUsers,
@@ -63,12 +71,6 @@ export const useApplicationRegistration = (existingRegistration?: RegistrationFo
           name: registration.name,
           radixConfigFullName: registration.radixConfigFullName,
           repository: registration.repository,
-          // TODO: Fix these
-          //   appId: '',
-          //   creator: '',
-          //   owner: '',
-          //   readerAdGroups: [],
-          //   readerAdUsers: [],
         },
         acknowledgeWarnings,
       },
@@ -115,6 +117,11 @@ export const useApplicationRegistration = (existingRegistration?: RegistrationFo
       : { ...draftRegistration, name: sanitizeApplicationName(draftRegistration.name) }
 
     try {
+      if (savedRegistration?.configurationItem !== undefined && registrationToSubmit.configurationItem === undefined) {
+        setRegistrationError({ cause: 'Select a configuration item before saving.' })
+        return false
+      }
+
       const response = savedRegistration
         ? await updateApplication(savedRegistration)
         : await createApplication(registrationToSubmit)
