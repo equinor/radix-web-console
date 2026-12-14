@@ -1,4 +1,5 @@
 import { hasAppliedRadixConfig } from '../../../domain/radix-config/radixConfig.utils'
+import { usePollQueryUntil } from '../../../hooks/usePollQueryUntil'
 import { radixApi } from '../../../store/radix-api'
 import { getFetchErrorMessage } from '../../../store/utils/parse-errors'
 import { APPLY_CONFIG_JOB_POLLING_INTERVAL_MS, type SimplifiedApplyConfigJobStatus } from './applyConfigJob.const'
@@ -16,22 +17,19 @@ export const useConfirmAppliedRadixConfig = (
   applyConfigStatus: SimplifiedApplyConfigJobStatus
 ) => {
   const shouldCheckApplication = isRegistered && applyConfigStatus === 'succeeded'
-  const applicationArgs = { appName }
-
-  // Read the cache separately so polling can stop as soon as environments appear.
-  const { currentData: cachedApplication, isError: isCachedApplicationError } =
-    radixApi.endpoints.getApplication.useQueryState(applicationArgs, { skip: !shouldCheckApplication })
-
-  const hasAppliedConfig = cachedApplication ? hasAppliedRadixConfig(cachedApplication) : false
-  const applicationState = radixApi.endpoints.getApplication.useQuery(applicationArgs, {
-    skip: !shouldCheckApplication,
-    pollingInterval: hasAppliedConfig && !isCachedApplicationError ? 0 : APPLY_CONFIG_JOB_POLLING_INTERVAL_MS,
-    refetchOnMountOrArgChange: true,
-  })
+  const { query: applicationState, hasDesiredResult } = usePollQueryUntil(
+    radixApi.endpoints.getApplication,
+    { appName },
+    {
+      skip: !shouldCheckApplication,
+      intervalMs: APPLY_CONFIG_JOB_POLLING_INTERVAL_MS,
+      isReady: hasAppliedRadixConfig,
+      retryOnError: true,
+    }
+  )
 
   return {
-    isApplySucceeded:
-      shouldCheckApplication && hasAppliedConfig && !applicationState.isFetching && !applicationState.isError,
+    isApplySucceeded: hasDesiredResult && !applicationState.isFetching && !applicationState.isError,
     applicationErrorMessage: applicationState.isError ? getFetchErrorMessage(applicationState.error) : undefined,
   }
 }

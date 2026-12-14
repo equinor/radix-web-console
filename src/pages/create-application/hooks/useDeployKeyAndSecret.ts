@@ -1,4 +1,5 @@
-import { radixApi } from '../../../store/radix-api'
+import { usePollQueryUntil } from '../../../hooks/usePollQueryUntil'
+import { type DeployKeyAndSecret, radixApi } from '../../../store/radix-api'
 
 const DEPLOY_KEY_POLLING_INTERVAL_MS = 1_000 // Every second
 
@@ -7,13 +8,15 @@ const DEPLOY_KEY_POLLING_INTERVAL_MS = 1_000 // Every second
  * Polls for the deploy key until it is available.
  */
 export const useDeployKeyAndSecret = (appName: string, isRegistered: boolean) => {
-  const args = { appName }
-  const skip = !isRegistered
-  const { currentData: secrets } = radixApi.endpoints.getDeployKeyAndSecret.useQueryState(args, { skip })
+  const { query } = usePollQueryUntil(
+    radixApi.endpoints.getDeployKeyAndSecret,
+    { appName },
+    {
+      skip: !isRegistered,
+      intervalMs: DEPLOY_KEY_POLLING_INTERVAL_MS,
+      isReady: (secrets: DeployKeyAndSecret) => Boolean(secrets.publicDeployKey),
+    }
+  )
 
-  return radixApi.endpoints.getDeployKeyAndSecret.useQuery(args, {
-    skip,
-    pollingInterval: secrets?.publicDeployKey ? 0 : DEPLOY_KEY_POLLING_INTERVAL_MS,
-    refetchOnMountOrArgChange: true,
-  })
+  return query
 }
