@@ -45,6 +45,21 @@ describe('useApplicationRegistration', () => {
   const accountStorageKey = `${knownApplicationsKey}.test-account`
 
   beforeEach(() => {
+    const store = new Map<string, string>()
+    vi.stubGlobal('localStorage', {
+      getItem: (key: string) => store.get(key) ?? null,
+      setItem: (key: string, value: string) => {
+        store.set(key, String(value))
+      },
+      removeItem: (key: string) => {
+        store.delete(key)
+      },
+      clear: () => store.clear(),
+      key: (index: number) => [...store.keys()][index] ?? null,
+      get length() {
+        return store.size
+      },
+    })
     localStorage.setItem(accountStorageKey, JSON.stringify(['zeta', 'alpha']))
     createApp.mockReset()
     modifyRegistration.mockReset()
@@ -55,7 +70,7 @@ describe('useApplicationRegistration', () => {
   })
 
   afterEach(() => {
-    localStorage.removeItem(accountStorageKey)
+    vi.unstubAllGlobals()
   })
 
   it('uses the default registration for setup until the draft is saved', () => {
