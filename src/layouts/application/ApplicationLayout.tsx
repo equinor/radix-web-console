@@ -30,6 +30,13 @@ export function ApplicationLayout({ appName }: ApplicationLayoutProps) {
     { pollingInterval, refetchOnMountOrArgChange: true }
   )
 
+  // A failed background poll must not unmount the child page and its local state; only the initial load can block
+  const layoutAsyncState = {
+    error: applicationState.error,
+    isLoading: applicationState.isLoading,
+    isError: applicationState.isError && !application,
+  }
+
   const isAppliedRadixConfig = application ? hasAppliedRadixConfig(application) : undefined
   const setupIncompleteAdminView = application?.userIsAdmin && isAppliedRadixConfig === false
   const setupIncompleteUserView = !application?.userIsAdmin && isAppliedRadixConfig === false
@@ -38,8 +45,8 @@ export function ApplicationLayout({ appName }: ApplicationLayoutProps) {
     <LayoutApp appName={appName}>
       <DocumentTitle title={appName} />
       <div className="o-layout-constrained">
-        <AsyncResource asyncState={applicationState}>
-          {applicationState.isSuccess && !application?.userIsAdmin && (
+        <AsyncResource asyncState={layoutAsyncState}>
+          {application && !application.userIsAdmin && (
             <Banner variant="warning">
               <Typography>You have read-only access to this application.</Typography>
             </Banner>

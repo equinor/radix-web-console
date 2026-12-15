@@ -1,10 +1,11 @@
-import { useModifyRegistrationDetailsMutation } from '../../../../store/radix-api'
+import { radixApi, useModifyRegistrationDetailsMutation } from '../../../../store/radix-api'
 import type { RegistrationFormValues } from '../../components/register-application-form/registrationForm.types'
 import { useApplicationRegistration } from './useApplicationRegistration'
 import { getRegistrationChanges } from './useApplicationRegistration.utils'
 
 export const useExistingApplicationRegistration = (existingRegistration: RegistrationFormValues) => {
   const [modifyRegistrationDetails] = useModifyRegistrationDetailsMutation()
+  const [refreshApplication] = radixApi.endpoints.getApplication.useLazyQuery({})
   const registration = useApplicationRegistration(existingRegistration)
 
   const submitRegistration = async (): Promise<boolean> => {
@@ -15,14 +16,18 @@ export const useExistingApplicationRegistration = (existingRegistration: Registr
       return false
     }
 
-    return registration.submitRegistration(draftRegistration, (values, acknowledgeWarnings) => {
+    return registration.submitRegistration(draftRegistration, async (values, acknowledgeWarnings) => {
       const applicationRegistrationPatch = getRegistrationChanges(setupRegistration, values)
-      if (Object.keys(applicationRegistrationPatch).length === 0) return Promise.resolve({})
+      if (Object.keys(applicationRegistrationPatch).length === 0) return {}
 
-      return modifyRegistrationDetails({
+      const response = await modifyRegistrationDetails({
         appName: setupRegistration.name,
         applicationRegistrationPatchRequest: { applicationRegistrationPatch, acknowledgeWarnings },
       }).unwrap()
+
+      // The store has no tag invalidation, so refresh the cached application with the saved registration
+      if (!response.warnings?.length) await refreshApplication({ appName: setupRegistration.name })
+      return response
     })
   }
 

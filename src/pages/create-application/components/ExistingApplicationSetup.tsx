@@ -53,7 +53,9 @@ export const ExistingApplicationSetup = (props: ExistingApplicationSetupProps) =
     isLoading: asyncState.isLoading || (isWaitingForRegistration && !asyncState.isError),
   }
 
-  if (!setupAsyncState.isLoading && !setupAsyncState.isError && application?.userIsAdmin && existingRegistration) {
+  // Other hooks refresh the same cache entry (confirmation polling, refresh after mutations). Once the registration
+  // is loaded the wizard must stay mounted through their failures, so only the initial load can block on an error.
+  if (application?.userIsAdmin && existingRegistration) {
     return (
       <RegisteredApplicationSetup
         key={appName}

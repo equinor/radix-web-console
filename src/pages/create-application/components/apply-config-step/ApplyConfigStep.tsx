@@ -19,7 +19,7 @@ interface ApplyConfigStepProps {
 
 export const ApplyConfigStep = (props: ApplyConfigStepProps) => {
   const { registration, applyConfig, isSetupComplete, applicationErrorMessage } = props
-  const { latestJob, applyErrorMessage, jobErrorMessage, isApplying, status } = applyConfig
+  const { latestJob, applyErrorMessage, jobErrorMessage, isInProgress, status } = applyConfig
 
   const latestJobFailed = latestJob && status === 'failed'
 
@@ -122,7 +122,7 @@ export const ApplyConfigStep = (props: ApplyConfigStepProps) => {
       )}
 
       <div className={styles.actions}>
-        <LoadingButton onClick={applyConfig.applyConfig} disabled={isApplying || status === 'in-progress'}>
+        <LoadingButton onClick={applyConfig.applyConfig} disabled={isInProgress}>
           {status === 'failed' ? 'Apply config again' : 'Apply config'}
         </LoadingButton>
 

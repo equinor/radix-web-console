@@ -13,14 +13,19 @@ export const SelectInfoButton = (props: SelectInfoButtonProps) => {
   const [isPopoverOpen, setIsPopoverOpen] = useState(false)
   const buttonRef = useRef<HTMLButtonElement>(null)
 
-  // react-select opens its menu on mousedown and handles clicks anywhere inside the control,
-  // so interactions with the button or popover must not bubble up to it
+  // react-select opens its menu on mousedown, handles clicks anywhere inside the control and intercepts
+  // keys such as Space and Enter on its container, so interactions with the button or popover must not
+  // bubble up to it. Default behaviour is kept so the button still activates from the keyboard.
   const stopEventFromReachingSelect = (event: React.SyntheticEvent) => {
     event.stopPropagation()
   }
 
   return (
-    <span onMouseDown={stopEventFromReachingSelect} onClick={stopEventFromReachingSelect}>
+    <span
+      onMouseDown={stopEventFromReachingSelect}
+      onClick={stopEventFromReachingSelect}
+      onKeyDown={stopEventFromReachingSelect}
+    >
       <Button
         type="button"
         ref={buttonRef}

@@ -285,15 +285,15 @@ describe('application setup', () => {
     expect(screen.getByText(/Waiting for your application environments/)).toBeTruthy()
   })
 
-  it('keeps the active apply-config job when navigating between steps', async () => {
+  it('keeps the user on apply config while the apply-config job is running', async () => {
     triggerApply.mockReturnValue({ unwrap: () => Promise.resolve({ ...succeededJob, status: 'Running' }) })
     render(createSetupRoutes('/create/saved-name?step=apply-config'))
 
     fireEvent.click(screen.getByRole('button', { name: 'Apply config' }))
     await screen.findByText('Applying your Radix config…')
-    fireEvent.click(screen.getByRole('button', { name: 'Add Deploy Key' }))
-    fireEvent.click(screen.getByRole('button', { name: 'Apply Config' }))
 
+    expect(screen.getByRole('button', { name: 'Add Deploy Key' }).hasAttribute('disabled')).toBe(true)
+    expect(screen.getByRole('button', { name: 'Previous' }).hasAttribute('disabled')).toBe(true)
     expect(screen.getByText('Applying your Radix config…')).toBeTruthy()
   })
 

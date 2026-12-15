@@ -39,6 +39,7 @@ export const RegisteredApplicationSetup = (props: RegisteredApplicationSetupProp
     mode: 'existing',
     hasUnsavedChanges,
     isSetupComplete: isApplySucceeded,
+    isApplyConfigInProgress: applyConfig.isInProgress,
     isSubmitting: registration.isSubmitting,
   })
 
