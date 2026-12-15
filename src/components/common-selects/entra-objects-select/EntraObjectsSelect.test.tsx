@@ -1,30 +1,25 @@
 import { render, screen } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
 import { EntraObjectsSelect } from './EntraObjectsSelect'
 
-const { getAdGroups, getServicePrincipals, searchState } = vi.hoisted(() => ({
+const { getAdGroups, getServicePrincipals, searchGroups, searchServicePrincipals } = vi.hoisted(() => ({
   getAdGroups: vi.fn(),
   getServicePrincipals: vi.fn(),
-  searchState: vi.fn(),
+  searchGroups: vi.fn(),
+  searchServicePrincipals: vi.fn(),
 }))
 
 vi.mock('../../../store/ms-graph-api', () => ({
   useGetAdGroupsQuery: getAdGroups,
   useGetAdServicePrincipalQuery: getServicePrincipals,
+  useLazySearchAdGroupsQuery: () => [searchGroups, { isFetching: false }],
+  useLazySearchAdServicePrincipalsQuery: () => [searchServicePrincipals, { isFetching: false }],
 }))
-vi.mock('./useEntraObjectsSearch', () => ({
-  useEntraObjectsSearch: searchState,
-}))
-vi.mock('../../async-select-field/AsyncSelectField', () => ({
-  AsyncSelectField: (props: { value?: readonly { displayName: string }[] }) => (
-    <div data-testid="selected-options">{props.value?.map((option) => option.displayName).join(', ')}</div>
-  ),
-}))
-vi.mock('./EntraObjectOptionLabel', () => ({ EntraObjectOptionLabel: () => null }))
-vi.mock('../../component/unknown-ad-groups-alert', () => ({ UnknownADGroupsAlert: () => null }))
 
 describe('EntraObjectsSelect', () => {
   beforeEach(() => {
-    searchState.mockReturnValue({ loadSelectOptions: () => {}, isSearching: false })
+    searchGroups.mockReset()
+    searchServicePrincipals.mockReset()
     getAdGroups.mockImplementation(({ ids }: { ids: string[] }) => ({
       currentData: ids.map((id) => ({ id, displayName: `Group ${id}` })),
       isFetching: false,
@@ -44,23 +39,25 @@ describe('EntraObjectsSelect', () => {
       <EntraObjectsSelect label="Administrators" adGroups={['group-1']} adUsers={[]} onChange={() => {}} />
     )
 
-    expect(screen.getByTestId('selected-options').textContent).toBe('Group group-1')
+    expect(screen.getByText('Group group-1')).toBeTruthy()
 
     rerender(<EntraObjectsSelect label="Administrators" adGroups={['group-2']} adUsers={[]} onChange={() => {}} />)
 
-    expect(screen.getByTestId('selected-options').textContent).toBe('Group group-2')
+    expect(screen.queryByText('Group group-1')).toBeNull()
+    expect(screen.getByText('Group group-2')).toBeTruthy()
   })
 
-  it('shows a search failure inline', () => {
-    searchState.mockReturnValue({
-      loadSelectOptions: () => {},
-      isSearching: false,
-      searchError: { cause: 'Graph unavailable' },
-    })
-
+  it('shows a search failure inline and clears it when another search starts', async () => {
+    searchGroups.mockReturnValue({ unwrap: () => Promise.reject('Graph unavailable') })
+    searchServicePrincipals.mockReturnValue({ unwrap: () => Promise.resolve({ value: [] }) })
+    const user = userEvent.setup()
     render(<EntraObjectsSelect label="Administrators" adGroups={[]} adUsers={[]} onChange={() => {}} />)
 
-    expect(screen.getByRole('alert').textContent).toContain('Could not search Entra ID.')
+    await user.type(screen.getByRole('combobox', { name: 'Administrators' }), 'group')
+    expect((await screen.findByRole('alert')).textContent).toContain('Could not search Entra ID.')
     expect(screen.getByRole('alert').textContent).toContain('Graph unavailable')
+    await user.clear(screen.getByRole('combobox', { name: 'Administrators' }))
+    await user.type(screen.getByRole('combobox', { name: 'Administrators' }), 'new')
+    expect(screen.queryByRole('alert')).toBeNull()
   })
 })

@@ -8,6 +8,7 @@ import { DeleteApplicationButton } from '../../components/delete-application-but
 import { DocumentTitle } from '../../components/document-title'
 import { LayoutApp } from '../../components/layout-app'
 import { hasAppliedRadixConfig } from '../../domain/radix-config/radixConfig.utils'
+import { SETUP_STEP_IDS } from '../../pages/create-application/createApplication.const'
 import { routes } from '../../router/routes'
 import { pollingInterval } from '../../store/defaults'
 import { useGetApplicationQuery } from '../../store/radix-api'
@@ -55,7 +56,10 @@ export function ApplicationLayout({ appName }: ApplicationLayoutProps) {
                 The setup page opens at "Apply Config". You can return to earlier steps if needed.
               </Typography>
               <div>
-                <Button to={routeWithParams(routes.createApplication, { appName })} as={Link}>
+                <Button
+                  to={routeWithParams(routes.createApplication, { appName }, { step: SETUP_STEP_IDS.applyConfig })}
+                  as={Link}
+                >
                   Continue with application setup
                   <Icon data={arrow_forward} />
                 </Button>

@@ -5,7 +5,10 @@ import type { PropsWithChildren } from 'react'
 import { Provider } from 'react-redux'
 import { usePollQueryUntil } from './usePollQueryUntil'
 
-const createPollingTest = (fetchResult: () => { data: { ready: boolean } } | { error: string }) => {
+const createPollingTest = (
+  fetchResult: () => { data: { ready: boolean } } | { error: string },
+  errorGracePeriod?: { timeoutMs: number; resetKey: string; isExpectedError: (error: unknown) => boolean }
+) => {
   const api = createApi({
     reducerPath: 'pollingTest',
     baseQuery: fakeBaseQuery<string>(),
@@ -25,8 +28,9 @@ const createPollingTest = (fetchResult: () => { data: { ready: boolean } } | { e
       usePollQueryUntil(api.endpoints.getResult, 'example', {
         skip: false,
         intervalMs: 50,
-        isReady: (data: { ready: boolean }) => data.ready,
+        isReady: (data) => data.ready,
         retryOnError: true,
+        errorGracePeriod,
       }),
     { wrapper }
   )
@@ -43,7 +47,6 @@ describe('usePollQueryUntil', () => {
         data: { ready: true },
       })
     const { result, unmount, store, api } = createPollingTest(fetchResult)
-
     await waitFor(() => expect(result.current.hasDesiredResult).toBe(true))
     const callsWhenReady = fetchResult.mock.calls.length
     await new Promise((resolve) => setTimeout(resolve, 200))
@@ -66,6 +69,45 @@ describe('usePollQueryUntil', () => {
       await result.current.query.refetch()
     })
     await waitFor(() => expect(fetchResult.mock.calls.length).toBeGreaterThanOrEqual(3))
+
+    unmount()
+    store.dispatch(api.util.resetApiState())
+  })
+
+  it('shows a persistent expected error after the retry window while continuing to poll', async () => {
+    const fetchResult = vi.fn().mockReturnValue({ error: 'temporary' })
+    const { result, unmount, store, api } = createPollingTest(fetchResult, {
+      timeoutMs: 200,
+      resetKey: 'example',
+      isExpectedError: (error) => error === 'temporary',
+    })
+
+    await waitFor(() => expect(result.current.query.isError).toBe(true))
+    expect(result.current.asyncState.isLoading).toBe(true)
+    expect(result.current.asyncState.isError).toBe(false)
+    await waitFor(() => expect(result.current.asyncState.isError).toBe(true))
+    expect(result.current.asyncState.error).toBe('temporary')
+    expect(fetchResult.mock.calls.length).toBeGreaterThan(1)
+
+    unmount()
+    store.dispatch(api.util.resetApiState())
+  })
+
+  it('recovers from an expected error when polling returns the desired result', async () => {
+    const fetchResult = vi
+      .fn()
+      .mockReturnValueOnce({ error: 'temporary' })
+      .mockReturnValue({ data: { ready: true } })
+    const { result, unmount, store, api } = createPollingTest(fetchResult, {
+      timeoutMs: 500,
+      resetKey: 'example',
+      isExpectedError: (error) => error === 'temporary',
+    })
+
+    await waitFor(() => expect(result.current.query.isError).toBe(true))
+    expect(result.current.asyncState.isLoading).toBe(true)
+    await waitFor(() => expect(result.current.hasDesiredResult).toBe(true))
+    expect(result.current.asyncState.isError).toBe(false)
 
     unmount()
     store.dispatch(api.util.resetApiState())

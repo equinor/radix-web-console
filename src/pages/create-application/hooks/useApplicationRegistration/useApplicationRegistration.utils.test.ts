@@ -1,4 +1,4 @@
-import type { RegistrationFormValues } from '../../components/register-application-form/RegisterApplicationForm.types'
+import type { RegistrationFormValues } from '../../components/register-application-form/registrationForm.types'
 import { getRegistrationChanges } from './useApplicationRegistration.utils'
 
 const savedRegistration: RegistrationFormValues = {

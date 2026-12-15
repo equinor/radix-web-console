@@ -1,6 +1,6 @@
 import { difference } from 'lodash-es'
 import type { ApplicationRegistrationPatch } from '../../../../store/radix-api'
-import type { RegistrationFormValues } from '../../components/register-application-form/RegisterApplicationForm.types'
+import type { RegistrationFormValues } from '../../components/register-application-form/registrationForm.types'
 
 const haveSameIds = (first: string[], second: string[]) =>
   first.length === second.length && difference(first, second).length === 0

@@ -1,5 +1,5 @@
 import type { ApplicationRegistration } from '../../store/radix-api'
-import { toRegistrationFormValues } from './CreateApplicationPage.utils'
+import { getLatestApplyConfigJob, toRegistrationFormValues } from './createApplication.utils'
 
 const registration: ApplicationRegistration = {
   adGroups: [],
@@ -31,13 +31,40 @@ describe('toRegistrationFormValues', () => {
     expect(toRegistrationFormValues({ ...registration, adUsers }).adUsers).toEqual([])
   })
 
-  it('preserves existing group IDs', () => {
+  it('preserves existing administrator group IDs', () => {
     expect(toRegistrationFormValues({ ...registration, adGroups: ['group-id'] }).adGroups).toEqual(['group-id'])
   })
 
-  it('preserves existing service principal IDs', () => {
+  it('preserves existing administrator service principal IDs', () => {
     expect(toRegistrationFormValues({ ...registration, adUsers: ['service-principal-id'] }).adUsers).toEqual([
       'service-principal-id',
     ])
+  })
+})
+
+describe('getLatestApplyConfigJob', () => {
+  it('selects the most recent apply-config job even when another pipeline has a newer job', () => {
+    const jobs = [
+      {
+        name: 'older-apply',
+        pipeline: 'apply-config' as const,
+        created: '2026-01-01T00:00:00Z',
+        triggeredFromWebhook: false,
+      },
+      {
+        name: 'newer-build',
+        pipeline: 'build-deploy' as const,
+        created: '2026-01-03T00:00:00Z',
+        triggeredFromWebhook: false,
+      },
+      {
+        name: 'latest-apply',
+        pipeline: 'apply-config' as const,
+        created: '2026-01-02T00:00:00Z',
+        triggeredFromWebhook: false,
+      },
+    ]
+
+    expect(getLatestApplyConfigJob(jobs)?.name).toBe('latest-apply')
   })
 })

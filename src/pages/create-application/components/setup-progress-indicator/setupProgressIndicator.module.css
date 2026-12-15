@@ -29,7 +29,6 @@
     align-items: center;
     gap: var(--eds_spacing_x_small);
     color: var(--eds_text_static_icons__tertiary);
-
     background: none;
     border: none;
     padding: 0;

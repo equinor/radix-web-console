@@ -1,5 +1,5 @@
 import { usePollQueryUntil } from '../../../hooks/usePollQueryUntil'
-import { type DeployKeyAndSecret, radixApi } from '../../../store/radix-api'
+import { radixApi } from '../../../store/radix-api'
 
 const DEPLOY_KEY_POLLING_INTERVAL_MS = 1_000 // Every second
 
@@ -14,7 +14,7 @@ export const useDeployKeyAndSecret = (appName: string, isRegistered: boolean) =>
     {
       skip: !isRegistered,
       intervalMs: DEPLOY_KEY_POLLING_INTERVAL_MS,
-      isReady: (secrets: DeployKeyAndSecret) => Boolean(secrets.publicDeployKey),
+      isReady: (secrets) => Boolean(secrets.publicDeployKey),
     }
   )
 

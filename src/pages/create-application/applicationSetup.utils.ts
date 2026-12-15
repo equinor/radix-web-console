@@ -6,8 +6,7 @@ const isScrollable = (element: HTMLElement) => {
 }
 
 /**
- * Finds the closest ancestor that actually scrolls. The app layout scrolls inside a
- * nested container (not the window), so `window.scrollTo` has no effect.
+ * The app layout scrolls inside a nested container rather than the window.
  */
 export const getScrollParent = (element: HTMLElement | null): HTMLElement | Window => {
   let current = element?.parentElement ?? null

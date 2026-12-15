@@ -13,7 +13,7 @@ vi.mock('../../components/delete-application-button/DeleteApplicationButton', ()
 }))
 vi.mock('../../router/routes', () => ({ routes: { createApplication: '/create/:appName?' } }))
 vi.mock('react-router', () => ({
-  Link: (props: { children: React.ReactNode }) => <a href="/setup">{props.children}</a>,
+  Link: (props: { children: React.ReactNode; to: string }) => <a href={props.to}>{props.children}</a>,
   Outlet: () => <div>Application content</div>,
 }))
 vi.mock('../../utils/router', () => ({ withRouteParams: (component: unknown) => component }))
@@ -61,6 +61,20 @@ describe('ApplicationLayout', () => {
     expect(screen.getByText('Finish setting up your application')).toBeTruthy()
     expect(screen.getByText('Continue with application setup')).toBeTruthy()
     expect(screen.queryByText('Application content')).toBeNull()
+  })
+
+  it('links directly to apply config for an incomplete application', () => {
+    getApplication.mockReturnValue({
+      currentData: { environments: [], userIsAdmin: true },
+      isSuccess: true,
+      isFetching: false,
+    })
+
+    render(<ApplicationLayout appName="example" />)
+
+    expect(screen.getByRole('link', { name: /Continue with application setup/ }).getAttribute('href')).toBe(
+      '/create/example?step=apply-config'
+    )
   })
 
   it('renders application content once the radix config has been applied', () => {

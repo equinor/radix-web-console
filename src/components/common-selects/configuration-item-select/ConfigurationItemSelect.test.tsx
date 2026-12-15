@@ -1,4 +1,5 @@
-import { fireEvent, render, screen } from '@testing-library/react'
+import { render, screen } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
 import { ConfigurationItemSelect } from './ConfigurationItemSelect'
 
 const { getApplication, searchApplications } = vi.hoisted(() => ({
@@ -10,20 +11,6 @@ vi.mock('../../../store/service-now-api', () => ({
   useGetApplicationQuery: getApplication,
   serviceNowApi: { endpoints: { getApplications: { useLazyQuery: () => [searchApplications] } } },
 }))
-vi.mock('../../async-select-field/AsyncSelectField', () => ({
-  AsyncSelectField: (props: {
-    loadOptions: (searchText: string, callback: () => void) => void
-    value?: { name: string } | null
-  }) => (
-    <>
-      <div data-testid="selected-item">{props.value?.name ?? 'No selection'}</div>
-      <button type="button" onClick={() => props.loadOptions('example', () => {})}>
-        Search
-      </button>
-    </>
-  ),
-}))
-
 describe('ConfigurationItemSelect lookup errors', () => {
   beforeEach(() => {
     getApplication.mockReset()
@@ -53,18 +40,19 @@ describe('ConfigurationItemSelect lookup errors', () => {
 
     const { rerender } = render(<ConfigurationItemSelect configurationItem={123} onChange={() => {}} />)
 
-    expect(screen.getByTestId('selected-item').textContent).toBe('Item 123')
+    expect(screen.getByText('Item 123')).toBeTruthy()
 
     rerender(<ConfigurationItemSelect configurationItem={456} onChange={() => {}} />)
 
-    expect(screen.getByTestId('selected-item').textContent).toBe('Item 456')
+    expect(screen.queryByText('Item 123')).toBeNull()
+    expect(screen.getByText('Item 456')).toBeTruthy()
   })
 
   it('shows an error when searching configuration items fails', async () => {
     searchApplications.mockReturnValue({ unwrap: () => Promise.reject(new Error('ServiceNow unavailable')) })
     render(<ConfigurationItemSelect onChange={() => {}} />)
 
-    fireEvent.click(screen.getByRole('button', { name: 'Search' }))
+    await userEvent.type(screen.getByRole('combobox', { name: 'Configuration item' }), 'example')
 
     expect((await screen.findByRole('alert')).textContent).toContain('Could not search configuration items.')
   })

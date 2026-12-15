@@ -5,8 +5,8 @@ import { EntraObjectsSelect } from '../../../../components/common-selects/entra-
 import { ExternalLink } from '../../../../components/link/external-link'
 import { externalUrls } from '../../../../externalUrls'
 import { getFetchErrorMessage } from '../../../../store/utils/parse-errors'
-import type { RegistrationFormValues } from './RegisterApplicationForm.types'
 import styles from './registerApplicationForm.module.css'
+import type { RegistrationFormValues } from './registrationForm.types'
 
 interface RegisterApplicationFormProps {
   readonly registration: RegistrationFormValues

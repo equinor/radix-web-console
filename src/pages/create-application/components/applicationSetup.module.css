@@ -11,9 +11,18 @@
   margin-bottom: var(--eds_spacing_medium);
 }
 
+.registrationForm {
+  display: grid;
+  gap: var(--eds_spacing_medium);
+}
+
 .actions {
   display: flex;
   gap: var(--eds_spacing_medium);
+}
+
+.stepActions {
+  margin-top: var(--eds_spacing_medium);
 }
 
 .forwardActions {

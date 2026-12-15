@@ -1,22 +1,22 @@
 import { Icon, Typography } from '@equinor/eds-core-react'
 import { check, close } from '@equinor/eds-icons'
 import clsx from 'clsx'
-import type { WizardStep, WizardStepState } from '../wizard.types'
-import styles from './wizardProgressIndicator.module.css'
+import styles from './setupProgressIndicator.module.css'
+import type { SetupProgressStep, SetupStepState } from './setupProgressIndicator.types'
 
-interface WizardProgressIndicatorProps {
+interface SetupProgressIndicatorProps {
   readonly className?: string
   readonly currentStep: number
-  readonly steps: ReadonlyArray<WizardStep>
+  readonly steps: ReadonlyArray<SetupProgressStep>
   readonly onNavigate: (stepIndex: number) => void
   readonly isNavigationDisabled?: boolean
   readonly maxNavigableStep?: number
 }
 
-export const WizardProgressIndicator = (props: WizardProgressIndicatorProps) => {
+export const SetupProgressIndicator = (props: SetupProgressIndicatorProps) => {
   const { currentStep, steps } = props
 
-  const getStepState = (stepIndex: number): WizardStepState => {
+  const getStepState = (stepIndex: number): SetupStepState => {
     if (steps[stepIndex].isFailed) return 'failed'
     if (stepIndex < currentStep && !steps[stepIndex].skipCheckMark) return 'done'
     if (stepIndex === currentStep) return 'current'
@@ -24,14 +24,14 @@ export const WizardProgressIndicator = (props: WizardProgressIndicatorProps) => 
   }
 
   return (
-    <ol className={clsx(styles.steps, props.className)} aria-label="Wizard progress">
+    <ol className={clsx(styles.steps, props.className)} aria-label="Application setup progress">
       {steps.map((step, stepIndex) => {
         const stepState = getStepState(stepIndex)
         const isCurrent = stepIndex === currentStep
 
         return (
           <li
-            key={stepIndex}
+            key={step.id}
             className={clsx(styles.step, styles[stepState])}
             aria-current={isCurrent ? 'step' : undefined}
           >
