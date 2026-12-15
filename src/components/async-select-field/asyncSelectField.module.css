@@ -1,0 +1,10 @@
+.field {
+  display: grid;
+  gap: var(--eds_spacing_x_small);
+}
+
+/* Match EDS TextField label/helper inset */
+.label,
+.helperText {
+  margin: 0 var(--eds_spacing_small);
+}

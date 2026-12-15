@@ -1,30 +1,31 @@
 import { AuthenticatedTemplate } from '@azure/msal-react'
-import { Typography } from '@equinor/eds-core-react'
-import { ADGroups, type HandleAdGroupsChangeCB } from '../graph/adGroups'
+import { EntraObjectsSelect } from '../common-selects/entra-objects-select/EntraObjectsSelect'
+import type { EntraObjectsSelection } from '../common-selects/entra-objects-select/entraObjectsSelect.types'
 import './style.css'
 
 interface Props {
-  name?: string
-  labeling: string
-  adGroups?: Array<string>
-  adUsers?: Array<string>
-  isDisabled?: boolean
-  onChange?: HandleAdGroupsChangeCB
+  readonly name?: string
+  readonly labeling: string
+  readonly adGroups?: Array<string>
+  readonly adUsers?: Array<string>
+  readonly isDisabled?: boolean
+  readonly onChange?: (selection: EntraObjectsSelection) => void
 }
-export const AppConfigAdGroups = ({ name, labeling, adGroups, adUsers, isDisabled, onChange }: Props) => (
-  <div className="ad-groups">
-    <Typography className="label">{labeling}</Typography>
-    <Typography className="label meta">
-      User authentication is your application's responsibility; it is not related to these Entra objects
-    </Typography>
-    <AuthenticatedTemplate>
-      <ADGroups
-        name={name}
-        onChange={onChange}
-        adGroups={adGroups ?? []}
-        adUsers={adUsers ?? []}
-        isDisabled={isDisabled}
-      />
-    </AuthenticatedTemplate>
-  </div>
-)
+export const AppConfigAdGroups = (props: Props) => {
+  const { name, labeling, adGroups, adUsers, isDisabled, onChange } = props
+
+  return (
+    <div className="ad-groups">
+      <AuthenticatedTemplate>
+        <EntraObjectsSelect
+          name={name}
+          label={labeling}
+          adGroups={adGroups ?? []}
+          adUsers={adUsers ?? []}
+          disabled={isDisabled}
+          onChange={(selection) => onChange?.(selection)}
+        />
+      </AuthenticatedTemplate>
+    </div>
+  )
+}

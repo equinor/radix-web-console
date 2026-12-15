@@ -1,13 +1,20 @@
 import { CircularProgress, List, Typography } from '@equinor/eds-core-react'
+import type { ApplicationRegistration, DeployKeyAndSecret } from '../../store/radix-api'
 import { configVariables } from '../../utils/config'
 import { CompactCopyButton } from '../compact-copy-button'
 import { ExternalLink } from '../link/external-link'
 import imageWebhook from './webhook02.png'
 
-type Props = { repository: string; appName: string; sharedSecret?: string }
+interface ConfigureGitHubWebhookProps {
+  readonly repository: ApplicationRegistration['repository']
+  readonly appName: ApplicationRegistration['name']
+  readonly sharedSecret?: DeployKeyAndSecret['sharedSecret']
+}
 
-export function ConfigureGitHubWebhook({ repository, appName, sharedSecret }: Props) {
+export const ConfigureGitHubWebhook = (props: ConfigureGitHubWebhookProps) => {
+  const { repository, appName, sharedSecret } = props
   const radixZoneDNS = configVariables.RADIX_DNS_ZONE
+
   return (
     <div className="grid grid--gap-medium">
       <Typography>

@@ -1,0 +1,13 @@
+.bg {
+  background-color: var(--eds_ui_background__default);
+}
+
+.centeredLayout {
+  margin-left: auto;
+  margin-right: auto;
+  min-height: 100vh;
+
+  width: 100%;
+  max-width: 55.5rem;
+  padding: var(--eds_spacing_medium);
+}
