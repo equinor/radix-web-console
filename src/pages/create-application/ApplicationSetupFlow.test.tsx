@@ -178,7 +178,7 @@ describe('application setup', () => {
     expect(screen.queryByText('Example item')).toBeNull()
   })
 
-  it('allows clearing an existing configuration item but prevents saving without one', async () => {
+  it('prevents saving an existing registration after its configuration item is cleared', async () => {
     getApplicationQuery.mockReturnValue({
       currentData: {
         ...existingApplication,
@@ -190,7 +190,6 @@ describe('application setup', () => {
 
     await user.click(screen.getByRole('combobox', { name: 'Configuration item' }))
     await user.keyboard('{Backspace}')
-    expect(screen.queryByText('Example item')).toBeNull()
     await user.click(screen.getByRole('button', { name: 'Save changes' }))
 
     expect(await screen.findByText('Select a configuration item before saving.')).toBeTruthy()

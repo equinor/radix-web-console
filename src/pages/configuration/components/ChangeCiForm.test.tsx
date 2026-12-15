@@ -21,14 +21,25 @@ vi.mock('../../../store/service-now-api', () => ({
 }))
 
 describe('ChangeConfigurationItemForm', () => {
-  it('allows clearing the selection but does not allow saving an empty configuration item', async () => {
+  it('clears the selected configuration item on backspace', async () => {
     const user = userEvent.setup()
     render(<ChangeConfigurationItemForm appName="example" configurationItem="123" />)
 
     await user.click(screen.getByRole('button', { name: 'Change configuration item' }))
     await user.click(screen.getByRole('combobox', { name: 'Configuration item' }))
     await user.keyboard('{Backspace}')
+
     expect(screen.queryByText('Current item')).toBeNull()
+  })
+
+  it('does not allow saving an empty configuration item', async () => {
+    const user = userEvent.setup()
+    render(<ChangeConfigurationItemForm appName="example" configurationItem="123" />)
+
+    await user.click(screen.getByRole('button', { name: 'Change configuration item' }))
+    await user.click(screen.getByRole('combobox', { name: 'Configuration item' }))
+    await user.keyboard('{Backspace}')
+
     expect(screen.getAllByRole('button', { name: 'Change configuration item' })[1].hasAttribute('disabled')).toBe(true)
     expect(mutate).not.toHaveBeenCalled()
   })

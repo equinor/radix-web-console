@@ -110,6 +110,39 @@ describe('ApplicationLayout', () => {
     expect(screen.queryByText('Loading…')).toBeNull()
   })
 
+  it('keeps the application content mounted when a background poll fails', () => {
+    getApplication.mockReturnValue({
+      currentData: { environments: [{ name: 'dev' }], userIsAdmin: true },
+      isSuccess: true,
+      isFetching: false,
+    })
+    const { rerender } = render(<ApplicationLayout appName="example" />)
+
+    getApplication.mockReturnValue({
+      currentData: { environments: [{ name: 'dev' }], userIsAdmin: true },
+      isError: true,
+      error: { status: 500, data: 'boom' },
+    })
+    rerender(<ApplicationLayout appName="example" />)
+
+    expect(screen.getByText('Application content')).toBeTruthy()
+    expect(screen.queryByText(/That didn't work/)).toBeNull()
+  })
+
+  it('shows only the error when the initial request fails', () => {
+    getApplication.mockReturnValue({
+      currentData: undefined,
+      isError: true,
+      error: { status: 500, data: 'boom' },
+    })
+
+    render(<ApplicationLayout appName="example" />)
+
+    expect(screen.getByText(/That didn't work/)).toBeTruthy()
+    expect(screen.queryByText('Application content')).toBeNull()
+    expect(screen.queryByText('Finish setting up your application')).toBeNull()
+  })
+
   it('shows readers a message without setup or delete actions', () => {
     getApplication.mockReturnValue({
       currentData: { environments: [], userIsAdmin: false },

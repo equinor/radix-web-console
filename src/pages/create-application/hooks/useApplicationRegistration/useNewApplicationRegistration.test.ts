@@ -54,7 +54,7 @@ const submitNewRegistration = async (registration = createRegistration()) => {
   return result
 }
 
-describe('useApplicationRegistration', () => {
+describe('useNewApplicationRegistration', () => {
   const accountStorageKey = `${knownApplicationsKey}.test-account`
 
   beforeEach(() => {
