@@ -1,5 +1,6 @@
-import { Button } from '@equinor/eds-core-react'
+import { Button, Typography } from '@equinor/eds-core-react'
 import clsx from 'clsx'
+import { ConfigureDeployKey } from '../../../components/configure-application-github/configure-deploy-key'
 import { ConfigureGitHubWebhook } from '../../../components/configure-application-github/configure-git-hub-webhook'
 import type { JobSummary } from '../../../store/radix-api'
 import { useExistingApplicationRegistration } from '../hooks/useApplicationRegistration/useExistingApplicationRegistration'
@@ -7,7 +8,6 @@ import { useApplyConfigJob } from '../hooks/useApplyConfigJob'
 import { useConfirmAppliedRadixConfig } from '../hooks/useConfirmAppliedRadixConfig'
 import { useDeployKeyAndSecret } from '../hooks/useDeployKeyAndSecret'
 import { useSetupNavigation } from '../hooks/useSetupNavigation'
-import { AddDeployKeyStep } from './AddDeployKeyStep'
 import { ApplicationSetupLayout } from './ApplicationSetupLayout'
 import { SETUP_STEP_INDEX } from './applicationSetup.const'
 import styles from './applicationSetup.module.css'
@@ -61,7 +61,13 @@ export const RegisteredApplicationSetup = (props: RegisteredApplicationSetupProp
         <RegistrationStep registration={registration} onSubmit={saveRegistration} onSkip={discardRegistrationChanges} />
       )}
       {navigation.currentStep === SETUP_STEP_INDEX.deployKey && (
-        <AddDeployKeyStep registration={setupRegistration} secrets={deployKeyAndSecrets} />
+        <>
+          <Typography>
+            The application <strong>{setupRegistration.name}</strong> has been set up
+          </Typography>
+          <Typography>To integrate with GitHub you must add a deploy key and a webhook.</Typography>
+          <ConfigureDeployKey deployKey={deployKeyAndSecrets} app={setupRegistration} />
+        </>
       )}
       {navigation.currentStep === SETUP_STEP_INDEX.webhook && (
         <ConfigureGitHubWebhook

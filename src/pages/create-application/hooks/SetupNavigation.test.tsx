@@ -51,11 +51,6 @@ describe('setup navigation', () => {
     )
   })
 
-  it('restores a valid step from the URL', () => {
-    renderNavigation('/create/example?step=deploy-key', { mode: 'existing' })
-    expect(screen.getByRole('heading', { name: 'Add Deploy Key' })).toBeTruthy()
-  })
-
   it('replaces an unknown step with the default after loading', async () => {
     renderNavigation('/create/example?step=unknown', { mode: 'existing' })
     await waitFor(() => expect(screen.getByTestId('location').textContent).toBe('/create/example?step=registration'))

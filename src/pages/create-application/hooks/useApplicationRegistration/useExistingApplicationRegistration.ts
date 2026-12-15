@@ -1,9 +1,10 @@
+import { useModifyRegistrationDetailsMutation } from '../../../../store/radix-api'
 import type { RegistrationFormValues } from '../../components/register-application-form/registrationForm.types'
 import { useApplicationRegistration } from './useApplicationRegistration'
-import { useUpdateRegistration } from './useRegistrationMutations'
+import { getRegistrationChanges } from './useApplicationRegistration.utils'
 
 export const useExistingApplicationRegistration = (existingRegistration: RegistrationFormValues) => {
-  const updateRegistration = useUpdateRegistration()
+  const [modifyRegistrationDetails] = useModifyRegistrationDetailsMutation()
   const registration = useApplicationRegistration(existingRegistration)
 
   const submitRegistration = async (): Promise<boolean> => {
@@ -14,9 +15,15 @@ export const useExistingApplicationRegistration = (existingRegistration: Registr
       return false
     }
 
-    return registration.submitRegistration(draftRegistration, (values, acknowledgeWarnings) =>
-      updateRegistration(setupRegistration, values, acknowledgeWarnings)
-    )
+    return registration.submitRegistration(draftRegistration, (values, acknowledgeWarnings) => {
+      const applicationRegistrationPatch = getRegistrationChanges(setupRegistration, values)
+      if (Object.keys(applicationRegistrationPatch).length === 0) return Promise.resolve({})
+
+      return modifyRegistrationDetails({
+        appName: setupRegistration.name,
+        applicationRegistrationPatchRequest: { applicationRegistrationPatch, acknowledgeWarnings },
+      }).unwrap()
+    })
   }
 
   return { ...registration, submitRegistration }
