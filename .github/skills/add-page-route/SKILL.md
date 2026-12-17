@@ -6,9 +6,10 @@ argument-hint: "<page name> <url path> [parent route key]"
 
 # Add a page and route
 
-Routing is a single typed tree in `src/router/routes.ts`; React Router config
-and the `routes.<key>` URL map are both derived from it. Never hand-write
-paths or edit `src/router/router.tsx` for ordinary pages.
+Routing is a single typed tree in `src/router/routes.ts`; React Router
+config and the `routes.<key>` URL map are derived from it (`AGENTS.md` →
+Architecture notes). Never hand-write paths or edit `src/router/router.tsx`
+for ordinary pages.
 
 ## 1. Create the page
 
@@ -19,7 +20,8 @@ src/pages/<kebab-name>/
   components/                     page-local components (no stories)
 ```
 
-Page skeleton for a route with params:
+Skeleton for a route with params — copy the shape of an existing page such
+as `src/pages/environments/EnvironmentsPage.tsx`:
 
 ```tsx
 import AsyncResource from '../../components/async-resource/async-resource'
@@ -57,46 +59,35 @@ export default withRouteParams(SomethingPage)
 
 - `withRouteParams` injects URL params as props; keep the inner component
   pure so it is testable without a router.
-- Pages inside an application use `ApplicationLayout` automatically when
-  nested under the `app` node.
+- Pages nested under the `app` node get `ApplicationLayout` automatically.
 - Top-level pages without params (see `SupportPage`) use the
   `o-layout-single` wrapper and may use a named export.
-- Keep data-fetching in the page; pass data down to presentational
-  components so those can live in `src/components` with stories.
+- Keep data-fetching in the page; pass data down so presentational parts can
+  live in `src/components` with stories.
 
 ## 2. Register the route
 
-In `src/router/routes.ts`, add a node to `routeTree` at the right depth:
+Add a node to `routeTree` in `src/router/routes.ts` at the right depth:
 
 ```ts
 { key: 'appEnvironmentSomething', path: 'something', Component: SomethingPage },
 ```
 
-- `key` must be unique; it becomes `routes.appEnvironmentSomething`.
-- `path` is **relative** to the parent node. Params use `:name`.
+- `key` is unique and becomes `routes.appEnvironmentSomething`.
+- `path` is **relative** to the parent node; params use `:name`.
 - Use `index:` instead of `Component:` when the node also has `children`
-  and the page should render at the parent's own path.
-- Import the page at the top of the file (default export for pages that are
-  nested; named for simple top-level ones, matching existing imports).
-
-TypeScript will now accept `routes.appEnvironmentSomething` everywhere; a
-typo in the key is a compile error.
+  and should render at the parent's own path.
+- Match the import style of neighbouring pages in that file.
 
 ## 3. Link to it
 
-Build URLs with `routeWithParams(routes.<key>, { … })`, or add a
-`get…Url(appName, …)` helper to `src/utils/routing.ts` if the link is used
-from several places. Never concatenate path strings.
-
-Add navigation where users will expect it (tabs in `ApplicationLayout`,
-a card/list link, the breadcrumb of child pages).
+`routeWithParams(routes.<key>, { … })`, or add a `get…Url()` helper to
+`src/utils/routing.ts` if the link is used from several places. Add
+navigation where users will expect it (layout tabs, list/card links,
+breadcrumbs of child pages).
 
 ## 4. Verify
 
-```
-npm run lint
-npm run test:no-watch
-npm run dev   # open http://localhost:3000/<path> and check title, breadcrumb, back navigation
-```
-
-Mention the new URL in the PR and add a screenshot.
+Run the definition of done from `AGENTS.md`, then `npm run dev` and open
+`http://localhost:3000/<path>`: check title, breadcrumb and back navigation.
+Mention the new URL in the PR hand-over and leave a TODO for a screenshot.

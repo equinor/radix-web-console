@@ -20,8 +20,8 @@ inaccessible story fails CI.
 - A component earns a story when its output is a pure function of its props.
   If it fetches data, reads the router or needs auth context, split out a
   presentational part that can be storied, or skip Storybook for it.
-- Never create `dev.tsx` sandboxes; a story is the replacement. When you
-  remove an existing `dev.tsx`, port anything valuable into stories first.
+- Stories are also what replaces a legacy `dev.tsx` sandbox (`AGENTS.md` →
+  Architecture notes).
 
 ## Files
 

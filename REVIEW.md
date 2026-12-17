@@ -46,50 +46,37 @@ they also deserve to hear about real problems, clearly.
 
 ## Priorities, in order
 
+The rules are defined elsewhere; this section says which ones matter most
+in a review and where to read them. Don't restate rules here.
+
 ### 1. Correctness
 
-- Unhandled states: a query result rendered without `AsyncResource`, or a
-  component that assumes data is present, non-empty or well-formed.
-- Lookup maps indexed with backend values without a fallback
-  (`StatusMap[status]` with no `?? StatusMap.Default`).
-- Mutations without a refresh of affected data — this store has **no RTK
-  Query cache tags**, so the UI stays stale unless a `useLazy…Query` trigger
-  or `refetch()` is called.
-- Date/time logic that depends on the machine time zone, or tests asserting
-  local-time strings without pinning `process.env.TZ`.
-- Polling left on for data that doesn't change, or `skip` conditions missing
-  when params are undefined.
-- Feedback surface wrong for the consequence: a failure the user must act on
-  shown only as a toast, or validation errors not next to the field.
+Bugs users will hit. Especially the architecture rules in `AGENTS.md` →
+"Architecture notes agents get wrong": unhandled async/empty states,
+mutations without an explicit refresh (no cache tags), time-zone-dependent
+code, polling without `skip`, and the wrong feedback surface for the
+consequence (toast vs inline). Also the map-lookup rule in
+`.github/copilot-instructions.md`.
 
 ### 2. Security and safety
 
-- Secrets, tokens or cluster-specific URLs hard-coded instead of coming from
-  `src/utils/config` / runtime config.
-- `dangerouslySetInnerHTML`, `eval`, or building URLs/HTML from untrusted
-  backend strings without escaping.
-- Fetch calls that bypass the store's authenticated base queries.
-- Destructive actions (delete app, regenerate secret, stop job) without a
-  confirmation step or without a clear persistent result message.
-- Hand edits to generated `src/store/*-api.ts`, or to `version.txt`,
-  `CHANGELOG.md`, chart versions.
+Secrets or cluster URLs hard-coded instead of runtime config; fetches that
+bypass the store's authenticated base queries; `dangerouslySetInnerHTML` or
+URLs built from untrusted backend strings; destructive actions without a
+confirmation and a persistent result; edits to anything in `AGENTS.md` →
+"Things to never do".
 
 ### 3. Repo conventions
 
-Flag only when clearly violated in **new or substantially rewritten** code;
-untouched legacy lines are out of scope.
+Only in **new or substantially rewritten** code — untouched legacy lines are
+out of scope (`AGENTS.md` → Legacy code policy). Check against the file that
+owns the rule:
 
-- New `dev.tsx` / `integration.tsx`, new `index.tsx` components, new BEM
-  `style.css`, or new usages of `@deprecated` components (`Alert` → `Banner`).
-- Components placed in `src/components` that are only used by one page, or
-  a page-local component with a Storybook story.
-- Multi-file component not grouped in its own folder; `.ts` file starting
-  with an uppercase letter or `.tsx` with lowercase.
-- Bare text or raw `<h1>`–`<h6>`/`<p>` instead of `Typography` with the
-  right `as`; `<div>`/`<span>` where a semantic element exists.
-- Class strings built with template literals instead of `clsx`; hard-coded
-  colours/spacing where an `--eds_*` token exists.
-- Tests that loop `expect` inside one `it` instead of `it.each`, or bundle
-  unrelated assertions under one name.
-- PR title not a Conventional Commit type (`feat:`, `fix:`, `chore:` …) —
-  it becomes the squash commit and drives the changelog.
+- cross-cutting (naming, placement, clean code, deprecation):
+  `.github/copilot-instructions.md`
+- components, markup, deprecated components:
+  `.github/instructions/react-components.instructions.md`
+- CSS: `.github/instructions/styling.instructions.md`
+- tests: `.github/instructions/testing.instructions.md`
+- stories: `.github/instructions/storybook.instructions.md`
+- PR title and branch: `AGENTS.md` → Git and PR conventions

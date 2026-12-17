@@ -13,6 +13,7 @@ export interface ScrimPopupProps {
   isDismissable?: boolean
 }
 
+/** @deprecated Use `Dialog` from `src/components/dialog` instead; it is built on the EDS Dialog and has a story. */
 export const ScrimPopup: FunctionComponent<PropsWithChildren<ScrimPopupProps>> = ({
   className,
   title,

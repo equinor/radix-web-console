@@ -6,76 +6,62 @@ argument-hint: "<path to legacy component folder>"
 
 # Migrate a legacy component
 
-Legacy markers: `index.tsx` entry, `style.css` with BEM classes,
-`FunctionComponent`/`FC` typing, `function` components, props destructured in
-the signature, a `dev.tsx` sandbox, default export of a component.
+Legacy markers: `index.tsx` entry, kebab-case `.tsx` filename, BEM
+`style.css`, `FunctionComponent`/`FC`, `function` components, props
+destructured in the signature, a `dev.tsx` sandbox, use of a deprecated
+component.
 
-**Scope: one component (plus the child components only it uses) per PR.** Do
-not mix migration with a feature or bug fix; if you are fixing a bug in a
-legacy file, fix the bug first in its own PR unless the user says otherwise.
+Target conventions are defined in `.github/copilot-instructions.md` and
+`.github/instructions/*.instructions.md`; the legacy policy (migrate when
+touched, no drive-by refactors) is in `AGENTS.md`.
+
+**Scope: one component (plus the child components only it uses) per PR.**
+Don't mix migration with a feature or bug fix.
 
 ## 1. Inventory
-
-List what the folder contains and who imports it:
 
 ```
 ls src/components/<name>
 grep -rn "components/<name>" src --include=*.ts --include=*.tsx
 ```
 
-Note: default vs named export, whether a story exists, whether a `dev.tsx`
-exists, and which CSS classes `style.css` defines.
+Note the export style, importers, whether a story or `dev.tsx` exists, which
+CSS classes `style.css` defines, and whether it uses a deprecated component
+(list in `react-components.instructions.md`). If it does, replacing that is
+part of the migration.
 
 ## 2. Rename and retype
 
-1. `index.tsx` → `ComponentName.tsx` (PascalCase). Use `git mv` so history
-   follows.
-2. Convert to an arrow function, drop `FC`, type props on the parameter,
-   destructure in the body.
-3. Keep the export style the importers expect, or update every importer in
-   the same PR. Pages/layouts referenced from `src/router/routes.ts` use
-   default exports; reusable components generally use named exports.
-4. Move shared types to `componentName.types.ts`, pure helpers to
-   `componentName.utils.ts`, constants to `componentName.const.ts`.
+1. `git mv index.tsx ComponentName.tsx` so history follows.
+2. Apply the component-shape rules from `react-components.instructions.md`.
+3. Keep the export style importers expect, or update every importer in the
+   same PR.
+4. Split shared types / pure helpers / constants into sibling files per
+   `copilot-instructions.md` → File separation.
 
-## 3. CSS: `style.css` → `componentName.module.css`
+## 3. CSS
 
-- Convert each BEM selector (`.component-name__element--modifier`) to a
-  camelCase module class (`.elementModifier`) and reference it as
-  `styles.elementModifier`.
-- Replace hard-coded colours/spacing with `--eds_*` variables from
-  `src/style/eds-tokens.css`.
-- Remove the `import './style.css'` and delete the file once nothing else
-  references its classes (`grep -rn "component-name__" src`).
-- Global utility classes from `src/style/` (`grid`, `panel`, `o-layout-*`)
-  may stay as plain strings.
+Convert `style.css` to `componentName.module.css` per
+`styling.instructions.md`. Delete `style.css` once nothing references its
+classes (`grep -rn "component-name__" src`). Global utility classes from
+`src/style/` may stay as plain strings.
 
 ## 4. `dev.tsx`: harvest, then delete
 
-1. Read it. Does it show a state or interaction not covered by a story
-   (e.g. a scrim open, an error variant, a long list)?
-2. If yes **and** the component is under `src/components`, port that state
-   into `ComponentName.stories.tsx` with a typed `*.mock.ts`.
-3. If the component is page-local, port anything valuable into a component
-   test instead.
-4. Delete `dev.tsx`. Never keep or create one.
+Follow the `dev.tsx` rule in `AGENTS.md` → Architecture notes: port any
+valuable state into a story or a component test, then delete the file.
 
 ## 5. Story and tests
 
-- `src/components`: ensure `ComponentName.stories.tsx` exists with `Default`
-  and relevant edge cases (`storybook.instructions.md`).
-- Add/adjust tests only for behaviour that was previously untested and
-  matters (`testing.instructions.md`). Don't write tests that restate JSX.
+Ensure the story and tests the instructions call for exist. Don't add tests
+that restate JSX.
 
 ## 6. Verify and describe
 
-```
-npm run lint
-npm run test:no-watch
-npm run build
-```
+Run the definition of done from `AGENTS.md`. Visually compare before/after
+(Storybook or dev server) — a migration must be pixel-neutral unless the user
+asked for changes. If you noticed a probable bug while migrating, **raise it,
+don't silently fix it**; behaviour changes go in their own PR.
 
-Visually compare before/after (Storybook or dev server) — a migration must
-be pixel-neutral unless the user asked for changes. In the PR, list the
-migration steps performed and state that no behaviour changed; attach
-before/after screenshots.
+Hand over per the `prepare-pr` skill: list the migration steps, state that
+behaviour is unchanged, leave a TODO for before/after screenshots.

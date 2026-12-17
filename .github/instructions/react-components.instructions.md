@@ -55,15 +55,34 @@ Cross-cutting rules (naming, file separation, constants, map lookups) are in
   rule — only extract once it's reused elsewhere or grows large enough to stand
   on its own.
 
+## Responsibilities and composition
+
+- **A component either orchestrates or renders.** Pages and container
+  components fetch data, hold state and handle actions; presentational
+  components take data via props and render it. Don't mix the two in one
+  component — the presentational half is what gets a story and a simple
+  test.
+- **Compose with `children`/slots instead of variant props.** If a prop only
+  exists to switch between two renderings (`showHeader`, `variant="compact"`
+  that changes structure), prefer letting the caller compose the pieces, or
+  two small components. Variant props are fine for *styling* differences.
+- **No prop drilling past ~2 levels.** If a value is handed through
+  components that don't use it, either colocate the state closer to where
+  it's used, pass the already-rendered element as `children`, or (rarely) use
+  context.
+- **Keep hooks and logic out of JSX.** Derive values and handlers above the
+  `return`; move anything non-trivial into a `use…` hook or a `*.utils.ts`
+  function with a name that says what it computes.
+
 ## File names
 
 - Name the file after the component in PascalCase: `EnvironmentCard.tsx`,
   `EnvironmentCard.stories.tsx`, `EnvironmentCard.test.tsx`.
 - **Do not create new `index.tsx` components** — they are hard to search for.
   Existing `index.tsx` files are legacy; rename them only when you are already
-  changing that component substantially (see the legacy policy in `AGENTS.md`).
-- **Never create `dev.tsx` or `integration.tsx` sandboxes.** Use a Storybook
-  story (for `src/components`) or a component test instead.
+  changing that component substantially (legacy policy: `AGENTS.md`).
+- No `dev.tsx` / `integration.tsx` sandboxes (why and what to do with
+  existing ones: `AGENTS.md` → Architecture notes).
 
 ## Markup
 
@@ -108,12 +127,16 @@ Cross-cutting rules (naming, file separation, constants, map lookups) are in
 
 ## Data and errors
 
-- Fetch through the generated RTK Query hooks and render query state with
-  `AsyncResource`.
-- Choose feedback by consequence, not habit: toast only for low-priority
-  confirmations the user can safely miss; inline field errors for validation;
-  a persistent inline error or `Banner` (`src/components/banner`) for failed
-  actions the user must react to. See "Error handling is centralised" in
-  `AGENTS.md`.
-- **Deprecated components — do not use in new code**, even though existing
-  usages remain: `Alert` (`src/components/alert`) → use `Banner`.
+- Data fetching, async state and the toast-vs-inline feedback rules are
+  defined in `AGENTS.md` → "Error handling is centralised". Follow them; the
+  short version is: `AsyncResource` for query state, toast only for
+  confirmations the user can safely miss.
+
+## Deprecated components
+
+Do not use these in new code, even though existing usages remain. This list
+is the single source for component deprecations; `@deprecated` JSDoc on the
+component must agree with it.
+
+- `Alert` (`src/components/alert`) → `Banner` (`src/components/banner`)
+- `ScrimPopup` (`src/components/scrim-popup`) → `Dialog` (`src/components/dialog`)

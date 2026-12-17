@@ -102,6 +102,53 @@ child components).
   const meta = StatusMap[status] ?? StatusMap.Consistent
   ```
 
+## Clean code
+
+The goal is code that explains itself — mainly through small functions with
+names that say what they do. Comments are for the *why* that code can't
+express (a workaround, a business rule, a non-obvious constraint); if you
+need a comment to explain *what* a block does, extract it into a named
+function instead.
+
+- **Small functions that do one thing.** When a function has sections, each
+  section is a function waiting to be named.
+- **Guard clauses, not nesting.** Return early for the empty/invalid/loading
+  cases so the main path reads top-to-bottom without indentation.
+- **No nested ternaries.** Use early returns, `if`, or a lookup map.
+
+  ```tsx
+  // Avoid
+  return tags.length === 1 ? <Tag /> : tags.length < 5 ? <TagRow /> : <TagDialog />
+
+  // Good
+  if (tags.length === 1) return <Tag />
+  if (tags.length < MAX_INLINE_TAGS) return <TagRow />
+  return <TagDialog />
+  ```
+
+- **No magic numbers or strings.** Name them in `*.const.ts`
+  (`MAX_INLINE_TAGS`, `TAG_TRUNCATE_LENGTH`) so the rule is visible and
+  changeable in one place.
+- **DRY — but only for real duplication.** If the same logic appears twice,
+  extract it. Don't unify code that merely looks similar today but changes
+  for different reasons.
+- **YAGNI.** No props, options, abstractions or config for hypothetical
+  future needs. Build what the task needs; generalise when the second use
+  arrives.
+- **Delete dead code.** Unused exports, unreachable branches and
+  commented-out code go; git has the history. `npm run deps` (knip) catches
+  unused exports — fix them, don't ignore them.
+- **Immutability.** Never mutate props, state, or function parameters;
+  spread, `map`, `filter`, `toSorted` instead. Treat everything coming out
+  of the store as read-only.
+- **Types: narrow, don't assert.** Biome forbids `any`; don't `biome-ignore`
+  your way around it. The non-null `!` is allowed but is a smell — prefer a
+  guard clause, and when you do use `!`, it must be obvious from the
+  surrounding lines why it's safe.
+- **~200 lines is a smell, not a limit.** A `.tsx` file growing past it
+  usually holds more than one responsibility; look for the component, hook
+  or utility that wants out.
+
 ## Deprecation
 
 - When marking something `@deprecated`, the JSDoc **must name the replacement**

@@ -7,11 +7,30 @@ inspect environments/deployments/jobs, manage secrets and config, and trigger
 pipelines. Talks to several Radix backend APIs via generated RTK Query clients.
 
 This file is the canonical, up-to-date description of the repo for both humans
-and AI agents. Coding conventions live in
-[`.github/copilot-instructions.md`](.github/copilot-instructions.md) and
-`.github/instructions/`. Where `README.md` or `src/components/README.md`
-disagree with this file (they still mention Create React App, Jest, ESLint,
-BEM `style.css` and folders that no longer exist), **this file wins**.
+and AI agents. Where `README.md` or `src/components/README.md` disagree with
+this file (they still mention Create React App, Jest, ESLint, BEM `style.css`
+and folders that no longer exist), **this file wins**.
+
+## Agent instruction files — who owns what
+
+Each rule has exactly one home. Other files **link to it, never restate it**.
+
+| File | Owns |
+| --- | --- |
+| `AGENTS.md` (this file) | project overview, commands, definition of done, layout, architecture rules, legacy policy, git/PR process, never-do list |
+| `.github/copilot-instructions.md` | cross-cutting code conventions: naming, file placement/separation, constants, map lookups, clean-code principles, deprecation policy, imports, text |
+| `.github/instructions/react-components.instructions.md` | component shape, responsibilities/composition, markup, class names, the list of deprecated components and their replacements |
+| `.github/instructions/styling.instructions.md` | CSS modules and EDS tokens |
+| `.github/instructions/testing.instructions.md` | what/how to test, test structure and naming |
+| `.github/instructions/storybook.instructions.md` | which components get stories, how to write them |
+| `REVIEW.md` | how Copilot code review should comment and what to prioritise |
+| `.github/skills/*/SKILL.md` | step-by-step procedures only; they sequence rules, they don't define them |
+| `.github/PULL_REQUEST_TEMPLATE.md` | PR structure (deliberately repeats the DoD commands, as humans read it standalone) |
+
+**When you change a rule:** edit its home, then grep every file above for the
+old wording (`grep -rn "<phrase>" AGENTS.md REVIEW.md .github`) and fix all
+hits in the same commit. If you find yourself writing the same sentence in
+two files, replace one with a link.
 
 ## Stack
 
@@ -112,10 +131,10 @@ charts/               Helm chart; Dockerfile serves the build via nginx
     ("Secret saved", "Job restarted").
   - **Inline, next to the field** for validation and form errors — never a
     toast.
-  - **Persistent inline error / `Banner variant="danger"`** for failed
-    mutations the user must react to (couldn't save, couldn't delete,
-    permission denied). The message must stay until the user has dealt with
-    it. (`Alert` in `src/components/alert` is `@deprecated` — use `Banner`.)
+  - **Persistent inline error / `Banner variant="danger"`**
+    (`src/components/banner`) for failed mutations the user must react to
+    (couldn't save, couldn't delete, permission denied). The message must
+    stay until the user has dealt with it.
   - Expired sessions are already handled by `getFetchErrorData` (redirect to
     the session-expired page) — don't duplicate that.
   The codebase historically over-uses `handlePromiseWithToast`; follow the
@@ -125,16 +144,13 @@ charts/               Helm chart; Dockerfile serves the build via nginx
   `dev.tsx` / `integration.tsx` under `src/components` or `src/pages` are
   auto-mounted at `/dev-component/*` / `/dev-integration/*`. We are removing
   them: when you touch a folder that has one, check whether it shows anything
-  valuable; if so, turn it into a Storybook story, then delete the `dev.tsx`.
-- **Storybook is only for reusable components in `src/components`.**
-  Page-local components under `src/pages/**/components` are not storied;
-  cover them with component tests instead.
+  valuable; if so, turn it into a Storybook story (if the component qualifies
+  per `.github/instructions/storybook.instructions.md`) or a component test,
+  then delete the `dev.tsx`.
 - **Tests must not depend on the machine's time zone.** CI runs in UTC and
-  developers are in CET. If a test asserts a local-time string, pin the zone
-  inside that test file (`process.env.TZ = 'Europe/Oslo'` before any `Date`
-  is created, see `src/components/time/index.test.tsx`) or format the
-  expected value with the same library the component uses. Never fix it by
-  setting `TZ` in CI or npm scripts.
+  developers are in CET; never fix a failing test by setting `TZ` in CI or
+  npm scripts. How to write TZ-safe tests:
+  `.github/instructions/testing.instructions.md`.
 
 ## Legacy code policy
 
