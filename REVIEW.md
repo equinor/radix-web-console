@@ -51,7 +51,13 @@ in a review and where to read them. Don't restate rules here.
 
 ### 1. Correctness
 
-Bugs users will hit. Especially the architecture rules in `AGENTS.md` →
+**Check for unintended changes in behavior first**, especially in refactors
+and migrations. Compare the changed code with its previous behavior,
+including edge cases, interactions, errors and visual states. Distinguish
+requested changes from regressions; don't assume unchanged behavior without
+evidence. Call out meaningful differences and gaps in verification.
+
+Also look for bugs users will hit. Especially the architecture rules in `AGENTS.md` →
 "Architecture notes agents get wrong": unhandled async/empty states,
 mutations without an explicit refresh (no cache tags), time-zone-dependent
 code, polling without `skip`, and the wrong feedback surface for the

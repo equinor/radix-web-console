@@ -29,7 +29,7 @@ Each rule has exactly one home. Other files **link to it, never restate it**.
 
 **When you change a rule:** edit its home, then grep every file above for the
 old wording (`grep -rn "<phrase>" AGENTS.md REVIEW.md .github`) and fix all
-hits in the same commit. If you find yourself writing the same sentence in
+hits in the same change. If you find yourself writing the same sentence in
 two files, replace one with a link.
 
 ## Stack
@@ -162,6 +162,8 @@ migration into an unrelated bug-fix PR.
 
 ## Git and PR conventions
 
+- **Never create a git commit.** Leave committing to the user, including
+  when preparing a PR or regenerating an API client.
 - Default branch: `master`. PRs target `master`.
 - Branch names: `feat/<short-description>` for new or renewed functionality,
   `fix/<short-description>` for bug fixes, `chore/<short-description>` for

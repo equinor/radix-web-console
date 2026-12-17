@@ -73,6 +73,14 @@ A component's **own props type** can stay in the component file. Move types to
 `*.types.ts` when they are shared across multiple files (e.g. reused by extracted
 child components).
 
+## TypeScript types
+
+- Prefer `interface` for object shapes, including component props. Use `type`
+  when needed, such as for unions, mapped types and other type expressions.
+- Mark properties `readonly` when they should not be reassigned, including
+  component props. Use readonly arrays when their contents should not be
+  mutated.
+
 ## Constants
 
 - Constants live in `*.const.ts`.
@@ -171,6 +179,10 @@ function instead.
 - Biome owns formatting and import ordering. Run `npm run lint-fix` instead of
   arranging imports or formatting by hand, and never add `biome-ignore`
   comments to silence a rule you could satisfy.
+- Give code room to breathe: use blank lines to separate logical steps, such
+  as a guard clause from the following return or a calculation from the
+  condition that uses it. Keep closely related statements together; don't add
+  blank lines mechanically between every statement.
 
 ## Text
 

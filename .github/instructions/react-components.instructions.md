@@ -88,7 +88,10 @@ Cross-cutting rules (naming, file separation, constants, map lookups) are in
 
 - Use **semantic HTML** as much as possible (e.g. `<button>`, `<nav>`,
   `<section>`, `<ul>`/`<li>`) instead of generic `<div>`/`<span>` where a
-  meaningful element exists.
+  meaningful element exists. Clickable text must be a `<button>` (or
+  `Typography as="button"`), never an `onClick` on a `<span>`/`<div>`; bare
+  buttons are reset globally, see `styling.instructions.md` → Semantic
+  buttons.
 
 - **Wrap text in the `Typography` component** (EDS) rather than writing bare
   text or using raw HTML text elements.

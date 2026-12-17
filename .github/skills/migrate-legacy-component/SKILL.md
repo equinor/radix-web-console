@@ -41,9 +41,8 @@ part of the migration.
 
 ## 3. CSS
 
-Convert `style.css` to `componentName.module.css` per
-`styling.instructions.md`. Delete `style.css` once nothing references its
-classes (`grep -rn "component-name__" src`). Global utility classes from
+Convert `style.css` to `componentName.module.css` per the migration safety
+guidance in `styling.instructions.md`. Global utility classes from
 `src/style/` may stay as plain strings.
 
 ## 4. `dev.tsx`: harvest, then delete
@@ -63,5 +62,7 @@ Run the definition of done from `AGENTS.md`. Visually compare before/after
 asked for changes. If you noticed a probable bug while migrating, **raise it,
 don't silently fix it**; behaviour changes go in their own PR.
 
-Hand over per the `prepare-pr` skill: list the migration steps, state that
-behaviour is unchanged, leave a TODO for before/after screenshots.
+Hand over per the `prepare-pr` skill: list the migration steps, describe
+which behavior was verified and any unverified differences, and leave a TODO
+for before/after screenshots. State that behavior is unchanged only when
+verified.

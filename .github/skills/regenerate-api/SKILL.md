@@ -46,7 +46,7 @@ revert, or pick a different swagger.
 Keep the generated file untouched. Only then change frontend code, limited
 to what the user agreed. Run the definition of done from `AGENTS.md`.
 
-## 5. Commit
+## 5. Hand over
 
-Commit the regenerated client separately when practical:
-`chore(api): regenerate <api> client`, then the feature commit.
+Leave the changes uncommitted for the user, as required by `AGENTS.md` →
+Git and PR conventions.
