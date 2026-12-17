@@ -33,7 +33,10 @@ import { useGetSomethingQuery } from '../../store/radix-api'
 import { withRouteParams } from '../../utils/router'
 import { routeWithParams } from '../../utils/string'
 
-type Props = { appName: string; envName: string }
+interface Props {
+  readonly appName: string
+  readonly envName: string
+}
 
 const SomethingPage = (props: Props) => {
   const { appName, envName } = props
