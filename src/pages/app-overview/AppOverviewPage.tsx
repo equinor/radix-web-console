@@ -13,11 +13,16 @@ import { configVariables } from '../../utils/config'
 import { withRouteParams } from '../../utils/router'
 
 const LATEST_JOBS_LIMIT = 5
+const DEFAULT_INACTIVE_DAYS_BEFORE_STOP = 7
+const DEFAULT_INACTIVE_DAYS_BEFORE_DELETION = 28
 
 function AppOverviewPage({ appName }: { appName: string }) {
-  const isPlayground =
-    Object.values(configVariables.CLUSTERS).find(({ baseUrl }) => baseUrl === configVariables.RADIX_DNS_ZONE)
-      ?.isPlayground ?? false
+  const [clusterName, cluster] =
+    Object.entries(configVariables.CLUSTERS).find(([, { baseUrl }]) => baseUrl === configVariables.RADIX_DNS_ZONE) ?? []
+  const isLifecycled = cluster?.isLifecycled ?? false
+  const inactiveDaysBeforeStop = cluster?.inactiveDaysBeforeStop ?? DEFAULT_INACTIVE_DAYS_BEFORE_STOP
+  const inactiveDaysBeforeDeletion = cluster?.inactiveDaysBeforeDeletion ?? DEFAULT_INACTIVE_DAYS_BEFORE_DELETION
+  const inactiveDaysFromStopToDeletion = inactiveDaysBeforeDeletion - inactiveDaysBeforeStop
 
   const { data: application, ...state } = useGetApplicationQuery({ appName }, { skip: !appName, pollingInterval })
 
@@ -26,11 +31,12 @@ function AppOverviewPage({ appName }: { appName: string }) {
   return (
     <main className="grid grid--gap-medium">
       <AsyncResource asyncState={state}>
-        {isPlayground && (
+        {isLifecycled && (
           <Alert type="warning">
             <Typography>
-              Applications in Playground that has not had any deployments or been restarted in the last 7 days will be
-              stopped. The application will be automatically deleted after another 21 days of inactivity.
+              Applications in {clusterName} that have not had any deployments or been restarted in the last{' '}
+              {inactiveDaysBeforeStop} days will be stopped. The application will be automatically deleted after another{' '}
+              {inactiveDaysFromStopToDeletion} days of inactivity.
             </Typography>
           </Alert>
         )}

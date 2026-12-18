@@ -1,13 +1,7 @@
 import type { IconData } from '@equinor/eds-icons'
+import type { ClusterConfig } from '../../utils/config'
 
-interface Cluster {
-  href: string
-  baseUrl: string
-  isDev?: boolean
-  isPlayground?: boolean
-}
-
-export type ClusterEntry = [name: string, cluster: Cluster]
+export type ClusterEntry = [name: string, cluster: ClusterConfig]
 
 export interface NavAction {
   id: string

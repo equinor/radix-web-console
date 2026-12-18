@@ -4,10 +4,22 @@ declare global {
   }
 }
 
-export type ClustersType = Map<string, { href: string; baseUrl: string; isDev?: boolean; isPlayground?: boolean }>
+export interface ClusterConfig {
+  href: string
+  baseUrl: string
+  isDev?: boolean
+  /** Inactive applications in this cluster are stopped and eventually deleted by radix-cluster-cleanup. */
+  isLifecycled?: boolean
+  /** Days without deployments or restarts before an application's components are stopped. Defaults to 7. */
+  inactiveDaysBeforeStop?: number
+  /** Total days of inactivity (from last activity, not from stop) before an application is deleted. Defaults to 28. */
+  inactiveDaysBeforeDeletion?: number
+}
+
+export type ClustersType = Map<string, ClusterConfig>
 
 const DefaultClusters =
-  '{"Development":{"href":"https://console.dev.radix.equinor.com/","baseUrl":"dev.radix.equinor.com","isDev":true},"Playground":{"href":"https://console.playground.radix.equinor.com/","baseUrl":"playground.radix.equinor.com", "isPlayground": true},"Platform (North Europe)":{"href":"https://console.radix.equinor.com/","baseUrl":"radix.equinor.com"},"Platform 2 (West Europe)":{"href":"https://console.c2.radix.equinor.com/","baseUrl":"c2.radix.equinor.com"},"Platform 3 (Sweden Central)":{"href":"https://console.c3.radix.equinor.com/","baseUrl":"c3.radix.equinor.com"}}'
+  '{"Development":{"href":"https://console.dev.radix.equinor.com/","baseUrl":"dev.radix.equinor.com","isDev":true,"isLifecycled":true},"Playground":{"href":"https://console.playground.radix.equinor.com/","baseUrl":"playground.radix.equinor.com","isLifecycled":true},"Platform (North Europe)":{"href":"https://console.radix.equinor.com/","baseUrl":"radix.equinor.com"},"Platform 2 (West Europe)":{"href":"https://console.c2.radix.equinor.com/","baseUrl":"c2.radix.equinor.com"},"Platform 3 (Sweden Central)":{"href":"https://console.c3.radix.equinor.com/","baseUrl":"c3.radix.equinor.com"}}'
 
 export const configVariables = {
   APP_NAME: getVariable('APP_NAME', 'Radix Web Console'),
