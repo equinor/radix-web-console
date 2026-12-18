@@ -29,6 +29,7 @@
 @import "sanitize.css";
 @import "./style/generic.reset.css";
 
+@import "./style/elements.button.css";
 @import "./style/elements.code-samp.css";
 @import "./style/elements.fieldset.css";
 @import "./style/elements.kbd.css";
