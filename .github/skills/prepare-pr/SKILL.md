@@ -19,7 +19,9 @@ before writing anything.
 
 ```
 git status --short
-git --no-pager diff --stat master...HEAD
+git --no-pager diff --stat "$(git merge-base master HEAD)"
+git --no-pager diff "$(git merge-base master HEAD)"
+# Inspect untracked files listed by git status separately.
 ```
 
 Check the diff against `AGENTS.md` → "Things to never do" and the legacy
