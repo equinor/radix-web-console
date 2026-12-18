@@ -9,8 +9,9 @@ applyTo: "**/*.stories.tsx, **/*.mock.ts"
 Full guidance lives in `src/storybook/Guidelines.mdx` and the review
 checklist in `src/storybook/Checklist.mdx`; read them when creating or
 migrating a component. Every story is also run as a headless Chromium test
-with a11y checks (`npx vitest run --project storybook`), so a broken or
-inaccessible story fails CI.
+with a11y checks (`npx vitest run --project storybook`). Rendering and interaction
+failures fail CI; a11y violations are currently report-only (`a11y.test: 'todo'`
+in `.storybook/preview.tsx`) and must be checked separately.
 
 ## Scope
 
