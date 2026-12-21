@@ -16,15 +16,23 @@ config:
   serviceNowProxyBaseUrl: ""
   cmdbCiUrl: ""
   # JSON string describing selectable clusters shown in the console.
+  # Set isLifecycled on clusters where radix-cluster-cleanup stops and deletes inactive
+  # applications; inactiveDaysBeforeStop/inactiveDaysBeforeDeletion should match the
+  # radix-cluster-cleanup chart values for that cluster (deletion is total days from last activity).
   clusters: {}
     # Development:
     #   href: https://console.dev.radix.equinor.com/
     #   baseUrl: dev.radix.equinor.com
     #   isDev: true
+    #   isLifecycled: true
+    #   inactiveDaysBeforeStop: 7
+    #   inactiveDaysBeforeDeletion: 28
     # Playground:
     #   href: https://console.playground.radix.equinor.com/
     #   baseUrl: playground.radix.equinor.com
-    #   isPlayground: true
+    #   isLifecycled: true
+    #   inactiveDaysBeforeStop: 14
+    #   inactiveDaysBeforeDeletion: 35
     # Production:
     #   href: https://console.radix.equinor.com/
     #   baseUrl: radix.equinor.com
