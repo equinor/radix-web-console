@@ -52,7 +52,7 @@ podAnnotations: {}
 podLabels: {}
 
 # Pod-level security context. Runs as the unprivileged nginx user (uid/gid 101)
-# baked into the nginxinc/nginx-unprivileged base image.
+# baked into the nginx/nginx-unprivileged base image.
 podSecurityContext:
   runAsNonRoot: true
   runAsUser: 101
