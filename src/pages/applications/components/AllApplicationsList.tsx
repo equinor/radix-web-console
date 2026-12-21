@@ -1,7 +1,7 @@
 import { Typography } from '@equinor/eds-core-react'
-import CreateApplication from '../../../components/create-application'
 import { AppListItem } from './app-list-item/AppListItem'
 import styles from './applications.module.css'
+import { CreateApplicationButton } from './CreateApplicationButton'
 import { LoadingCards } from './LoadingCards'
 
 interface ApplicationListItem {
@@ -25,7 +25,7 @@ export const AllApplicationsList = (props: AllApplicationsListProps) => {
       <div className={styles.empty}>
         <Typography variant="h3">No applications yet</Typography>
         <Typography>Applications that you create (or have access to) appear here</Typography>
-        <CreateApplication />
+        <CreateApplicationButton />
       </div>
     )
   }

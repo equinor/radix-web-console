@@ -2,7 +2,6 @@ import { Button, CircularProgress, Icon, Typography } from '@equinor/eds-core-re
 import { refresh } from '@equinor/eds-icons'
 import { clsx } from 'clsx'
 import { Banner } from '../../../../components/banner/Banner'
-import CreateApplication from '../../../../components/create-application'
 import { getFetchErrorMessage } from '../../../../store/utils/parse-errors'
 import { useApplications } from '../../hooks/useApplications'
 import { useAppSearch } from '../../hooks/useAppSearch'
@@ -10,6 +9,7 @@ import { useFavoriteApplications } from '../../hooks/useFavoriteApplications'
 import { AllApplicationsList } from '../AllApplicationsList'
 import { AppSearch } from '../app-search/AppSearch'
 import sharedStyles from '../applications.module.css'
+import { CreateApplicationButton } from '../CreateApplicationButton'
 import { FavoritesList } from '../FavoritesList'
 import { NoSearchResults } from '../NoSearchResults'
 import styles from './ApplicationsOverview.module.css'
@@ -32,7 +32,7 @@ export const ApplicationsOverview = () => {
       <div className={styles.header}>
         <Typography variant="body_short_bold">Favorites</Typography>
         <div className={styles.buttons}>
-          <CreateApplication />
+          <CreateApplicationButton />
         </div>
       </div>
       <div className={styles.appList}>

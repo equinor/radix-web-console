@@ -4,6 +4,7 @@ import ActiveJobComponentPage from '../pages/active-job-component/ActiveJobCompo
 import AppOverviewPage from '../pages/app-overview/AppOverviewPage'
 import ApplicationsPage from '../pages/applications/ApplicationsPage'
 import ConfigurationPage from '../pages/configuration/ConfigurationPage'
+import { CreateApplicationPage } from '../pages/create-application/CreateApplicationPage'
 import DeploymentPage from '../pages/deployment/DeploymentPage'
 import DeploymentComponentPage from '../pages/deployment-component/DeploymentComponentPage'
 import DeploymentJobComponentPage from '../pages/deployment-job-component/DeploymentJobComponentPage'
@@ -37,6 +38,7 @@ export const routeTree = [
   { key: 'platformInformation', path: 'platform-information', Component: PlatformInformationPage },
   { key: 'support', path: 'support', Component: SupportPage },
   { key: 'sessionExpired', path: 'session-expired', Component: SessionExpiredPage },
+  { key: 'createApplication', path: 'create/:appName?', Component: CreateApplicationPage },
   {
     key: 'apps',
     path: 'applications',
