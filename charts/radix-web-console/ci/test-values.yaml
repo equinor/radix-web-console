@@ -23,7 +23,7 @@ config:
       baseUrl: playground.radix.equinor.com
       isLifecycled: true
       inactiveDaysBeforeStop: 14
-      inactiveDaysBeforeDeletion: 56
+      inactiveDaysBeforeDeletion: 35
     Platform (North Europe):
       href: https://console.radix.equinor.com/
       baseUrl: radix.equinor.com
