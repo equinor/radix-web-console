@@ -2,7 +2,19 @@
 
 All notable changes to this project will be documented in this file.
 
-## [4.17.3](https://github.com/equinor/radix-web-console/compare/v4.17.2..v4.17.3) - 2026-12-04
+## [4.18.0](https://github.com/equinor/radix-web-console/compare/v4.17.3..v4.18.0) - 2026-12-22
+
+### 🚀 Features
+
+- Parameterize lifecycle values for clusters in configuration (#1485) - ([2f87fae](https://github.com/equinor/radix-web-console/commit/2f87fae6789436c0a271c86db174565f5ccb7930)) by @ingeknudsen in [#1485](https://github.com/equinor/radix-web-console/pull/1485)
+
+
+### 🐛 Bug Fixes
+
+- Correct comment for nginx base image in values.yaml (#1486) - ([1dd982d](https://github.com/equinor/radix-web-console/commit/1dd982dfc35115dd8521813d5d1ec4fee9be1648)) by @ingeknudsen in [#1486](https://github.com/equinor/radix-web-console/pull/1486)
+
+
+## [4.17.3](https://github.com/equinor/radix-web-console/compare/v4.17.2..v4.17.3) - 2026-12-07
 
 ### 🐛 Bug Fixes
 
