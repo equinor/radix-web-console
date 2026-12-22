@@ -1,0 +1,15 @@
+/*
+ * Semantic <button> elements start unstyled so they can be dressed by their
+ * component's CSS module or by EDS Typography. Zero specificity (:where) keeps
+ * EDS components and component modules in control. Focus outlines are left
+ * untouched on purpose.
+ */
+:where(button) {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: inherit;
+  cursor: pointer;
+}
